@@ -13,6 +13,12 @@ import PageNotFound from "./component/PageNotFound";
 import SignUp from "./pages/SignUp";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
+import StoreLayout from "./component/store/StoreLayout";
+import Orders from "./pages/store/Orders";
+import OrderDetails from "./pages/store/OrderDetails";
+import Offers from "./pages/store/Offers";
+import AddOffer from "./pages/store/AddOffer";
+import RepostOffer from "./pages/store/RepostOffer";
 
 const SUPPORTED_LANGS = ["en", "ar"];
 const DEFAULT_LANG = "ar";
@@ -78,6 +84,19 @@ export const router = createBrowserRouter([
     },
     element: <LanguageLayout />,
     children: [
+      // Store dashboard (logged-in stores only)
+      {
+        path: "Store",
+        element: <StoreLayout />,
+        children: [
+          { index: true, element: <Orders /> },
+          { path: "Orders", element: <Orders /> },
+          { path: "Orders/:id", element: <OrderDetails /> },
+          { path: "Offers", element: <Offers /> },
+          { path: "Offers/New", element: <AddOffer /> },
+          { path: "Offers/:id/Repost", element: <RepostOffer /> },
+        ],
+      },
       {
         element: <Wrapper />,
         children: [

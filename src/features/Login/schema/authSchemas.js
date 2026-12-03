@@ -1,5 +1,6 @@
 import { z } from "zod";
 import i18next from "i18next";
+import { ACCOUNT_TYPE_VALUES } from "../accountTypes";
 
 // Schemas are built inside functions so error messages use the current language.
 
@@ -12,7 +13,7 @@ const mobileField = () =>
 
 export const loginSchema = () =>
   z.object({
-    type: z.enum(["restaurant", "client"]),
+    type: z.enum(ACCOUNT_TYPE_VALUES, { error: i18next.t("login.type_required") }),
     mobile: mobileField(),
     password: z.string().min(1, i18next.t("login.password_required")),
   });

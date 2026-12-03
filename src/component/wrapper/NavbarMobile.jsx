@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { handleDownloadClick } from "@/utils/openStore";
+import { getToken } from "@/utils/auth";
 
 const navLinks = [
   { key: "Home", path: "/" },
@@ -11,12 +12,22 @@ const navLinks = [
   // { key: "login", path: "Login" },
 ];
 
+// Only shown when logged in
+const MY_STORE_LINK = { key: "my_store", path: "Store/Orders" };
+
 // `links` comes from the website settings API (data.links)
 const NavbarMobile = ({ links }) => {
   const { i18n, t } = useTranslation();
   const location = useLocation();
   const { lang } = useParams();
   const [isOpen, setIsOpen] = useState(false);
+
+  // Logged in: "متجري" instead of the login link (if shown), or added at the end
+  const menuLinks = getToken()
+    ? navLinks.some((l) => l.key === "login")
+      ? navLinks.map((l) => (l.key === "login" ? MY_STORE_LINK : l))
+      : [...navLinks, MY_STORE_LINK]
+    : navLinks;
 
   const isAr = i18n.language.startsWith("ar");
 
@@ -118,7 +129,7 @@ const NavbarMobile = ({ links }) => {
         {isOpen && (
           <div className="bg-primary border-t border-white/10 px-4 pb-4">
             <nav className="flex flex-col gap-3 text-white text-[1.1rem]">
-              {navLinks.map((link) => (
+              {menuLinks.map((link) => (
                 <Link
                   key={link.key}
                   to={link.path}

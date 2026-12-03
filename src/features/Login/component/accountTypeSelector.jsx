@@ -1,11 +1,5 @@
-import { Store, UserRound } from "lucide-react";
 import i18next from "i18next";
-
-// value sent to the API as `type`
-const TYPES = [
-  // { value: "client", icon: UserRound, title: "login.type_client", desc: "login.type_client_desc" },
-  { value: "restaurant", icon: Store, title: "login.type_store", desc: "login.type_store_desc" },
-];
+import { ACCOUNT_TYPES as TYPES } from "../accountTypes";
 
 const AccountTypeSelector = ({ value, onChange }) => {
   return (

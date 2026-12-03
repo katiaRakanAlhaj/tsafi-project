@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { scrollToDownload } from "@/utils/scrollToDownload";
+import { getToken } from "@/utils/auth";
 // import logoAr from "@/assets/images/logo-ar.svg"; // Arabic logo (تصافي), if you have a separate file
 
 const navLinks = [
@@ -11,6 +12,8 @@ const navLinks = [
   // { key: "login", path: "Login" },
 ];
 
+const MY_STORE_LINK = { key: "my_store", path: "Store/Orders" };
+
 const Navbar = () => {
   const { i18n, t } = useTranslation();
   const navigate = useNavigate();
@@ -18,6 +21,12 @@ const Navbar = () => {
   const { lang } = useParams();
 
   const isAr = i18n.language.startsWith("ar");
+
+  // Logged in: "متجري" (store dashboard) instead of the login link.
+  // Logged out: the normal links, no "متجري".
+  const links = getToken()
+    ? navLinks.map((l) => (l.key === "login" ? MY_STORE_LINK : l))
+    : navLinks;
 
   const toggleLanguage = async () => {
     const newLang = isAr ? "en" : "ar";
@@ -63,7 +72,7 @@ const Navbar = () => {
             <nav
               className={`hidden lg:flex items-center gap-5 text-white ${i18n.language === "ar" ? "text-[1.3rem]" : "text-[1.2rem]"}`}
             >
-              {navLinks.map((link, index) => (
+              {links.map((link, index) => (
                 <div key={link.key} className="flex items-center gap-4">
                   <Link
                     to={link.path}
@@ -73,7 +82,7 @@ const Navbar = () => {
                     {t(`menu.${link.key}`)}
                   </Link>
 
-                  {index !== navLinks.length - 1 && (
+                  {index !== links.length - 1 && (
                     <span className="text-white/40">|</span>
                   )}
                 </div>

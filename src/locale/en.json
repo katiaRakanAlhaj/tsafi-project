@@ -6,7 +6,8 @@
     "Business": "Business",
     "About": "About",
     "sign_up": "Sign up as Business",
-    "login": "My Store login"
+    "login": "My Store login",
+    "my_store": "My store"
   },
   "footer": {
     "legal": "Legal",
@@ -52,7 +53,8 @@
     "type_store": "Store",
     "type_store_desc": "Manage your store",
     "no_account": "Don't have an account?",
-    "create_account": "Create an account"
+    "create_account": "Create an account",
+    "type_required": "Choose how you want to log in"
   },
   "forgot": {
     "title": "Forgot your password?",
@@ -76,5 +78,126 @@
     "otp_verified": "Code verified",
     "reset_success": "Password changed. You can log in now.",
     "failed": "Something went wrong. Please try again."
+  },
+  "store": {
+    "nav": {
+      "orders": "Orders",
+      "offers": "My offers",
+      "add_offer": "Add offer",
+      "logout": "Log out",
+      "logged_out": "Logged out"
+    },
+    "back": "Back",
+    "copy": "Copy",
+    "load_error": "We couldn't load this. Please try again.",
+    "status": {
+      "pending": "Pending",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "canceled": "Cancelled",
+      "accepted": "Accepted"
+    },
+    "orders": {
+      "title": "My orders",
+      "subtitle": "Track and hand over your customers' orders",
+      "tab_pending": "Pending",
+      "tab_done": "Accepted",
+      "empty_pending": "No pending orders right now.",
+      "empty_done": "No accepted orders yet.",
+      "subtitle_count": "{{count}} orders",
+      "subtitle_count_zero": "{{count}} orders",
+      "subtitle_count_one": "{{count}} orders",
+      "subtitle_count_two": "{{count}} orders",
+      "subtitle_count_few": "{{count}} orders",
+      "subtitle_count_many": "{{count}} orders",
+      "subtitle_count_other": "{{count}} orders"
+    },
+    "details": {
+      "title": "Order details",
+      "accept": "Hand over order",
+      "order_number": "Order number",
+      "order_time": "Order time",
+      "customer": "Customer information",
+      "customer_role": "Customer",
+      "call": "Call customer",
+      "address": "Delivery address",
+      "pickup": "Pickup from store",
+      "phone": "Phone number",
+      "items": "Order items",
+      "quantity_one": "Quantity: {{count}}",
+      "quantity_other": "Quantity: {{count}}",
+      "notes": "Notes",
+      "payment": "Payment summary",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "payment_method": "Payment method",
+      "total": "Total",
+      "packaging_fee": "Packaging fee"
+    },
+    "accept": {
+      "title": "Hand over order",
+      "subtitle": "Ask the customer for their pickup code and enter it below.",
+      "code": "Pickup code",
+      "code_required": "Enter the pickup code",
+      "submit": "Confirm handover",
+      "success": "Order handed over",
+      "failed": "Couldn't confirm the order. Check the code."
+    },
+    "offers": {
+      "title": "My offers",
+      "subtitle": "Surprise Bags you've put up for sale",
+      "tab_active": "Active",
+      "tab_expired": "Ended",
+      "empty_active": "You don't have any active offers.",
+      "empty_expired": "No ended offers yet.",
+      "left_one": "{{count}} left",
+      "left_other": "{{count}} left"
+    },
+    "add": {
+      "title": "Add offer",
+      "subtitle": "Put a new Surprise Bag up for sale",
+      "category": "Choose a category",
+      "categories_error": "Couldn't load categories — tap to retry",
+      "description": "Description",
+      "price_before": "Price before",
+      "price_after": "Price after",
+      "quantity": "Available quantity",
+      "notes": "Extra notes",
+      "notes_placeholder": "e.g. spicy, no onions",
+      "start_time": "Start time",
+      "end_time": "End time",
+      "submit": "Publish offer",
+      "success": "Offer published",
+      "failed": "Couldn't publish the offer.",
+      "errors": {
+        "category": "Choose a subcategory",
+        "description": "Write a description",
+        "price_before": "Enter the price before",
+        "price_after": "Enter the price after",
+        "quantity": "Enter a whole number",
+        "positive": "Must be more than 0",
+        "price_order": "Price after must be lower than price before",
+        "start_time": "Choose a start time",
+        "end_time": "Choose an end time",
+        "time_order": "End time must be after start time"
+      },
+      "no_subcategories": "No subcategories yet."
+    },
+    "repost": {
+      "button": "Repost",
+      "title": "Renew & repost offer",
+      "subtitle": "Set new times to put this offer up for sale again",
+      "ended_at": "Ended",
+      "submit": "Confirm repost",
+      "success": "Offer reposted",
+      "failed": "Couldn't repost the offer.",
+      "not_found": "We couldn't find this offer."
+    },
+    "pagination": {
+      "label": "Pages",
+      "prev": "Previous page",
+      "next": "Next page",
+      "summary": "Page {{page}} of {{last}} · {{total}} orders"
+    }
   }
 }

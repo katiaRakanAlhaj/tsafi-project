@@ -15,6 +15,7 @@ import {
 import { useLogin, getLoginErrorMessage } from "@/features/Login/hook/useLogin";
 import AccountTypeSelector from "@/features/Login/component/accountTypeSelector";
 import { loginSchema } from "@/features/Login/schema/authSchemas";
+import { ACCOUNT_TYPE_VALUES } from "@/features/Login/accountTypes";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -28,13 +29,18 @@ const Login = () => {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema()),
-    defaultValues: { type: "restaurant", mobile: "", password: "" },
+    // Preselect only when there's a single card to choose from
+    defaultValues: {
+      type: ACCOUNT_TYPE_VALUES.length === 1 ? ACCOUNT_TYPE_VALUES[0] : "",
+      mobile: "",
+      password: "",
+    },
   });
 
   const { mutate: login, isPending } = useLogin({
     onSuccess: (res) => {
       toast.success(res?.message || i18next.t("login.success"));
-      navigate(prefix);
+      navigate(`${prefix}/Store/Orders`);
     },
     onError: (error) => {
       toast.error(getLoginErrorMessage(error, i18next.t("login.failed")));
@@ -64,8 +70,13 @@ const Login = () => {
           <Controller
             name="type"
             control={control}
-            render={({ field }) => (
-              <AccountTypeSelector value={field.value} onChange={field.onChange} />
+            render={({ field, fieldState }) => (
+              <>
+                <AccountTypeSelector value={field.value} onChange={field.onChange} />
+                {fieldState.error && (
+                  <p className="text-red-500 text-xs mt-1">{fieldState.error.message}</p>
+                )}
+              </>
             )}
           />
 

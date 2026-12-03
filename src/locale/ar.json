@@ -6,7 +6,8 @@
     "Business": "الأعمال",
     "About": "عن التطبيق",
     "sign_up": "سجّل كصاحب عمل",
-    "login": "تسجيل الدخول لمتجري"
+    "login": "تسجيل الدخول لمتجري",
+    "my_store": "متجري"
   },
   "footer": {
     "legal": "قانوني",
@@ -52,7 +53,8 @@
     "type_store": "متجر",
     "type_store_desc": "إدارة متجرك",
     "no_account": "ليس لديك حساب؟",
-    "create_account": "أنشئ حساباً"
+    "create_account": "أنشئ حساباً",
+    "type_required": "اختر نوع الحساب"
   },
   "forgot": {
     "title": "نسيت كلمة المرور؟",
@@ -76,5 +78,134 @@
     "otp_verified": "تم التحقق من الرمز",
     "reset_success": "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
     "failed": "حدث خطأ. يرجى المحاولة مرة أخرى."
+  },
+  "store": {
+    "nav": {
+      "orders": "الطلبات",
+      "offers": "عروضي",
+      "add_offer": "إضافة عرض",
+      "logout": "تسجيل الخروج",
+      "logged_out": "تم تسجيل الخروج"
+    },
+    "back": "رجوع",
+    "copy": "نسخ",
+    "load_error": "تعذّر التحميل. يرجى المحاولة مرة أخرى.",
+    "status": {
+      "pending": "قيد الانتظار",
+      "done": "مكتمل",
+      "cancelled": "ملغي",
+      "canceled": "ملغي",
+      "accepted": "مقبول"
+    },
+    "orders": {
+      "title": "طلباتي",
+      "subtitle": "تابع طلبات زبائنك وسلّمها",
+      "tab_pending": "قيد الانتظار",
+      "tab_done": "المقبولة",
+      "empty_pending": "لا توجد طلبات قيد الانتظار حالياً.",
+      "empty_done": "لا توجد طلبات مقبولة بعد.",
+      "subtitle_count": "{{count}} طلب",
+      "subtitle_count_zero": "{{count}} طلب",
+      "subtitle_count_one": "{{count}} طلب",
+      "subtitle_count_two": "{{count}} طلب",
+      "subtitle_count_few": "{{count}} طلب",
+      "subtitle_count_many": "{{count}} طلب",
+      "subtitle_count_other": "{{count}} طلب"
+    },
+    "details": {
+      "title": "التفاصيل",
+      "accept": "تسليم الطلب",
+      "order_number": "رقم الطلب",
+      "order_time": "وقت الطلب",
+      "customer": "معلومات الزبون",
+      "customer_role": "زبون",
+      "call": "اتصال بالزبون",
+      "address": "عنوان التوصيل",
+      "pickup": "استلام من الفرع / محلي",
+      "phone": "رقم الهاتف",
+      "items": "عناصر الطلب",
+      "quantity_zero": "الكمية: {{count}}",
+      "quantity_one": "الكمية: {{count}}",
+      "quantity_two": "الكمية: {{count}}",
+      "quantity_few": "الكمية: {{count}}",
+      "quantity_many": "الكمية: {{count}}",
+      "quantity_other": "الكمية: {{count}}",
+      "notes": "ملاحظات",
+      "payment": "ملخص الدفع",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "payment_method": "طريقة الدفع",
+      "total": "المجموع الكلي",
+      "packaging_fee": "رسوم التغليف"
+    },
+    "accept": {
+      "title": "تسليم الطلب",
+      "subtitle": "اطلب من الزبون رمز الاستلام وأدخله هنا.",
+      "code": "رمز الاستلام",
+      "code_required": "أدخل رمز الاستلام",
+      "submit": "تأكيد التسليم",
+      "success": "تم تسليم الطلب",
+      "failed": "تعذّر تأكيد الطلب. تحقق من الرمز."
+    },
+    "offers": {
+      "title": "عروضي",
+      "subtitle": "حقائب المفاجأة التي عرضتها للبيع",
+      "tab_active": "النشطة",
+      "tab_expired": "المنتهية",
+      "empty_active": "لا توجد لديك عروض نشطة.",
+      "empty_expired": "لا توجد عروض منتهية بعد.",
+      "left_zero": "المتبقي {{count}}",
+      "left_one": "المتبقي {{count}}",
+      "left_two": "المتبقي {{count}}",
+      "left_few": "المتبقي {{count}}",
+      "left_many": "المتبقي {{count}}",
+      "left_other": "المتبقي {{count}}"
+    },
+    "add": {
+      "title": "إضافة عرض",
+      "subtitle": "اعرض حقيبة مفاجأة جديدة للبيع",
+      "category": "اختر التصنيف",
+      "categories_error": "تعذّر تحميل التصنيفات — اضغط لإعادة المحاولة",
+      "description": "الوصف",
+      "price_before": "السعر قبل",
+      "price_after": "السعر بعد",
+      "quantity": "الكمية المتاحة",
+      "notes": "ملاحظات إضافية",
+      "notes_placeholder": "مثال: حار، بدون بصل",
+      "start_time": "وقت البدء",
+      "end_time": "وقت الانتهاء",
+      "submit": "إرسال",
+      "success": "تم نشر العرض",
+      "failed": "تعذّر نشر العرض.",
+      "errors": {
+        "category": "اختر التصنيف الفرعي",
+        "description": "اكتب الوصف",
+        "price_before": "أدخل السعر قبل",
+        "price_after": "أدخل السعر بعد",
+        "quantity": "أدخل رقماً صحيحاً",
+        "positive": "يجب أن يكون أكبر من 0",
+        "price_order": "يجب أن يكون السعر بعد أقل من السعر قبل",
+        "start_time": "اختر وقت البدء",
+        "end_time": "اختر وقت الانتهاء",
+        "time_order": "يجب أن يكون وقت الانتهاء بعد وقت البدء"
+      },
+      "no_subcategories": "لا توجد تصنيفات فرعية بعد."
+    },
+    "repost": {
+      "button": "إعادة النشر",
+      "title": "تجديد وإعادة نشر العرض",
+      "subtitle": "حدّد أوقاتاً جديدة لعرض هذه الحقيبة للبيع مرة أخرى",
+      "ended_at": "انتهى في",
+      "submit": "تأكيد إعادة النشر والتجديد",
+      "success": "تمت إعادة نشر العرض",
+      "failed": "تعذّرت إعادة نشر العرض.",
+      "not_found": "لم نجد هذا العرض."
+    },
+    "pagination": {
+      "label": "الصفحات",
+      "prev": "الصفحة السابقة",
+      "next": "الصفحة التالية",
+      "summary": "صفحة {{page}} من {{last}} · {{total}} طلب"
+    }
   }
 }
