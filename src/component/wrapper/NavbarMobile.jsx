@@ -3,17 +3,17 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { handleDownloadClick } from "@/utils/openStore";
-import { getToken } from "@/utils/auth";
+import { getToken, getUser } from "@/utils/auth";
+import { saveLanguageOnServer } from "@/features/Login/api/language";
+import { Avatar, UserMenuItems } from "@/component/store/UserMenu";
+import NotificationBell from "@/component/notifications/NotificationBell";
 
 const navLinks = [
   { key: "Home", path: "/" },
   { key: "About", path: "About" },
-  // { key: "sign_up", path: "SignUp" },
-  // { key: "login", path: "Login" },
+  { key: "sign_up", path: "SignUp" },
+  { key: "login", path: "Login" },
 ];
-
-// Only shown when logged in
-const MY_STORE_LINK = { key: "my_store", path: "Store/Orders" };
 
 // `links` comes from the website settings API (data.links)
 const NavbarMobile = ({ links }) => {
@@ -22,11 +22,11 @@ const NavbarMobile = ({ links }) => {
   const { lang } = useParams();
   const [isOpen, setIsOpen] = useState(false);
 
-  // Logged in: "متجري" instead of the login link (if shown), or added at the end
-  const menuLinks = getToken()
-    ? navLinks.some((l) => l.key === "login")
-      ? navLinks.map((l) => (l.key === "login" ? MY_STORE_LINK : l))
-      : [...navLinks, MY_STORE_LINK]
+  // Logged in: hide sign-up / login and show the user card in the menu
+  const isLoggedIn = !!getToken();
+  const user = getUser();
+  const menuLinks = isLoggedIn
+    ? navLinks.filter((l) => l.key !== "login" && l.key !== "sign_up")
     : navLinks;
 
   const isAr = i18n.language.startsWith("ar");
@@ -34,6 +34,8 @@ const NavbarMobile = ({ links }) => {
   const toggleLanguage = async () => {
     const newLang = isAr ? "en" : "ar";
     try {
+      // Logged in: save it on the server (POST /user/language) for notifications
+      await saveLanguageOnServer(newLang);
       await i18n.changeLanguage(newLang);
       localStorage.setItem("language", newLang);
 
@@ -71,7 +73,19 @@ const NavbarMobile = ({ links }) => {
           </Link>
 
           {/* Right side: Language + Hamburger */}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3">
+            {isLoggedIn && <NotificationBell />}
+            {isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                aria-label={user?.name || "Account"}
+                className="cursor-pointer"
+              >
+                <Avatar name={user?.name} className="size-9 text-sm ring-2 ring-white/30" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleLanguage}
@@ -128,7 +142,24 @@ const NavbarMobile = ({ links }) => {
         {/* Dropdown menu */}
         {isOpen && (
           <div className="bg-primary border-t border-white/10 px-4 pb-4">
-            <nav className="flex flex-col gap-3 text-white text-[1.1rem]">
+            {isLoggedIn && (
+              <div className="mt-4 bg-white rounded-2xl overflow-hidden">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5">
+                  <Avatar name={user?.name} className="size-11 text-base" />
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#6B7280]">{t("store.user_menu.welcome")}</p>
+                    <p className="font-bold text-[#1F2A37] truncate">{user?.name}</p>
+                  </div>
+                </div>
+                <div className="p-2 flex flex-col">
+                  <UserMenuItems
+                    onNavigate={() => setIsOpen(false)}
+                    itemClass="flex items-center gap-3 px-2 py-2 rounded-xl text-[0.95rem] text-[#374151] hover:bg-[#F8F8F7] cursor-pointer w-full text-start"
+                  />
+                </div>
+              </div>
+            )}
+            <nav className="flex flex-col gap-3 text-white text-[1.1rem] mt-2">
               {menuLinks.map((link) => (
                 <Link
                   key={link.key}

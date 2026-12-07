@@ -6,8 +6,7 @@
     "Business": "Business",
     "About": "About",
     "sign_up": "Sign up as Business",
-    "login": "My Store login",
-    "my_store": "My store"
+    "login": "My Store login"
   },
   "footer": {
     "legal": "Legal",
@@ -54,7 +53,10 @@
     "type_store_desc": "Manage your store",
     "no_account": "Don't have an account?",
     "create_account": "Create an account",
-    "type_required": "Choose how you want to log in"
+    "type_required": "Choose how you want to log in",
+    "country_code": "Country code",
+    "search_country": "Search country or code",
+    "no_country": "No country found"
   },
   "forgot": {
     "title": "Forgot your password?",
@@ -85,7 +87,9 @@
       "offers": "My offers",
       "add_offer": "Add offer",
       "logout": "Log out",
-      "logged_out": "Logged out"
+      "logged_out": "Logged out",
+      "dashboard": "Dashboard",
+      "home": "Home page"
     },
     "back": "Back",
     "copy": "Copy",
@@ -198,6 +202,27 @@
       "prev": "Previous page",
       "next": "Next page",
       "summary": "Page {{page}} of {{last}} · {{total}} orders"
-    }
+    },
+    "user_menu": {
+      "welcome": "Welcome"
+    },
+    "open_menu": "Open menu",
+    "close_menu": "Close menu"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "mark_all": "Mark all as read",
+    "bell_unread_one": "Notifications, {{count}} unread",
+    "bell_unread_other": "Notifications, {{count}} unread",
+    "empty": "No notifications yet.",
+    "load_error": "Couldn't load notifications.",
+    "untitled": "Notification",
+    "enable": "Enable notifications",
+    "turned_on": "Notifications turned on",
+    "turned_off": "Notifications turned off",
+    "blocked": "Notifications are blocked in your browser. Allow them from the lock icon next to the address bar, then try again.",
+    "blocked_short": "Blocked in browser settings",
+    "failed": "Couldn't turn on notifications. Try again.",
+    "unsupported": "Not supported in this browser"
   }
 }

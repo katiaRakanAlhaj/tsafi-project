@@ -19,7 +19,7 @@ import OrderDetails from "./pages/store/OrderDetails";
 import Offers from "./pages/store/Offers";
 import AddOffer from "./pages/store/AddOffer";
 import RepostOffer from "./pages/store/RepostOffer";
-
+import NotificationListener from "./component/notifications/NotificationListener";
 const SUPPORTED_LANGS = ["en", "ar"];
 const DEFAULT_LANG = "ar";
 
@@ -60,7 +60,13 @@ function LanguageLayout() {
     applyLanguage(activeLang, i18n);
   }, [activeLang, i18n]);
 
-  return <Outlet />;
+  return (
+    <>
+      {/* Push notifications while the site is open (logged-in stores only) */}
+      <NotificationListener />
+      <Outlet />
+    </>
+  );
 }
 
 // ---------- Router ----------

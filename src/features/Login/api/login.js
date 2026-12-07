@@ -7,6 +7,6 @@ export const loginRequest = async ({ mobile, password, type, fcm_token }) => {
   const body = { mobile, password, type };
   if (fcm_token) body.fcm_token = fcm_token;
 
-  const response = await client.post(`/login`, body);
+  const response = await client.post(`/v2/login`, body);
   return response.data;
 };

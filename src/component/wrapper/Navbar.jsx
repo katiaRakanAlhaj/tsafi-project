@@ -3,16 +3,17 @@ import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { scrollToDownload } from "@/utils/scrollToDownload";
 import { getToken } from "@/utils/auth";
+import { saveLanguageOnServer } from "@/features/Login/api/language";
+import UserMenu from "@/component/store/UserMenu";
+import NotificationBell from "@/component/notifications/NotificationBell";
 // import logoAr from "@/assets/images/logo-ar.svg"; // Arabic logo (تصافي), if you have a separate file
 
 const navLinks = [
   { key: "Home", path: "" },
   { key: "About", path: "About" },
-  // { key: "sign_up", path: "SignUp" },
-  // { key: "login", path: "Login" },
+  { key: "sign_up", path: "SignUp" },
+  { key: "login", path: "Login" },
 ];
-
-const MY_STORE_LINK = { key: "my_store", path: "Store/Orders" };
 
 const Navbar = () => {
   const { i18n, t } = useTranslation();
@@ -22,15 +23,17 @@ const Navbar = () => {
 
   const isAr = i18n.language.startsWith("ar");
 
-  // Logged in: "متجري" (store dashboard) instead of the login link.
-  // Logged out: the normal links, no "متجري".
-  const links = getToken()
-    ? navLinks.map((l) => (l.key === "login" ? MY_STORE_LINK : l))
+  // Logged in: hide sign-up / login — the "Welcome, name" menu replaces them
+  const isLoggedIn = !!getToken();
+  const links = isLoggedIn
+    ? navLinks.filter((l) => l.key !== "login" && l.key !== "sign_up")
     : navLinks;
 
   const toggleLanguage = async () => {
     const newLang = isAr ? "en" : "ar";
     try {
+      // Logged in: save it on the server (POST /user/language) for notifications
+      await saveLanguageOnServer(newLang);
       await i18n.changeLanguage(newLang);
       localStorage.setItem("language", newLang);
 
@@ -93,10 +96,13 @@ const Navbar = () => {
               onClick={scrollToDownload}
               type="button"
               dir={isAr ? "rtl" : "ltr"}
-              className="bg-white text-primary font-bold w-[13rem] py-[1rem] rounded-xl hover:bg-gray-100 transition-colors whitespace-nowrap text-[1.1rem] cursor-pointer"
+              className="bg-white text-primary font-bold w-[11rem] py-[1rem] rounded-xl hover:bg-gray-100 transition-colors whitespace-nowrap text-[1rem] cursor-pointer"
             >
               {t("download_app")}
             </button>
+
+            {isLoggedIn && <NotificationBell />}
+            {isLoggedIn && <UserMenu />}
 
             <button
               type="button"

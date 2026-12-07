@@ -41,6 +41,26 @@ export const formatDateTime = (value) => {
     : "";
 };
 
+// "2026-11-01T10:00:00Z" -> "35d" / "منذ 35 يوماً"  (short, like the notification list)
+export const formatTimeAgo = (value) => {
+  const d = parseDate(value);
+  if (!d) return "";
+  const seconds = Math.round((d.getTime() - Date.now()) / 1000);
+  const units = [
+    ["year", 31536000],
+    ["month", 2592000],
+    ["week", 604800],
+    ["day", 86400],
+    ["hour", 3600],
+    ["minute", 60],
+  ];
+  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: "auto", style: "short" });
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  }
+  return rtf.format(0, "minute");
+};
+
 // <input type="datetime-local"> value -> "YYYY-MM-DD HH:mm:00" (API format)
 export const toApiDateTime = (value) =>
   value ? `${value.replace("T", " ")}:00`.slice(0, 19) : "";

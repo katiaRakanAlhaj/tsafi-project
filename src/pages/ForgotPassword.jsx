@@ -10,11 +10,11 @@ import PrimaryButton from "@/component/ux/primaryButton";
 import BackButton from "@/component/ux/backButton";
 import {
   FormField,
-  MobileInput,
   PasswordInput,
   Spinner,
 } from "@/component/ux/formField";
 import OtpInput from "@/features/ForgotPassword/component/otpInput";
+import PhoneField from "@/component/ux/phoneField";
 import {
   useSendOtp,
   useVerifyOtp,
@@ -152,10 +152,20 @@ const ForgotPassword = () => {
                 error={mobileForm.formState.errors.mobile?.message}
                 className="mt-6"
               >
-                <MobileInput
-                  id="fp-mobile"
-                  hasError={!!mobileForm.formState.errors.mobile}
-                  {...mobileForm.register("mobile")}
+                <Controller
+                  name="mobile"
+                  control={mobileForm.control}
+                  render={({ field }) => (
+                    <PhoneField
+                      id="fp-mobile"
+                      name="username"
+                      autoComplete="username"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      hasError={!!mobileForm.formState.errors.mobile}
+                    />
+                  )}
                 />
               </FormField>
 

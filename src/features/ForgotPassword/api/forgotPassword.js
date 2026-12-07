@@ -10,7 +10,7 @@ export const sendOtp = async ({ mobile }) => {
 
 // Step 2: POST /verify-otp  { mobile, otp, purpose }
 export const verifyOtp = async ({ mobile, otp }) => {
-  const response = await client.post(`/verify-otp`, {
+  const response = await client.post(`/v2/verify-otp`, {
     mobile,
     otp,
     purpose: PURPOSE,

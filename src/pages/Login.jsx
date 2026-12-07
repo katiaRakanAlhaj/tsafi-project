@@ -1,17 +1,16 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useForm, Controller } from "react-hook-form";
+import { getFcmToken } from "@/lib/firebase";
+import { pushSwitchedOff } from "@/lib/pushPreference";import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import i18next from "i18next";
 import signUpImage from "@/assets/images/signUpImage.jpg";
 import SignUpTitle from "@/component/ux/signUpTitle";
 import PrimaryButton from "@/component/ux/primaryButton";
-import {
-  FormField,
-  MobileInput,
-  PasswordInput,
-  Spinner,
-} from "@/component/ux/formField";
+import { FormField, PasswordInput, Spinner } from "@/component/ux/formField";
+import PhoneField from "@/component/ux/phoneField";
+import { saveLoginToBrowser } from "@/utils/savedLogin";
 import { useLogin, getLoginErrorMessage } from "@/features/Login/hook/useLogin";
 import AccountTypeSelector from "@/features/Login/component/accountTypeSelector";
 import { loginSchema } from "@/features/Login/schema/authSchemas";
@@ -38,16 +37,40 @@ const Login = () => {
   });
 
   const { mutate: login, isPending } = useLogin({
-    onSuccess: (res) => {
+    onSuccess: async (res, values) => {
+      // Ask the browser to save the number + password (🔑 key icon / autofill next time)
+      await saveLoginToBrowser({
+        mobile: values.mobile,
+        password: values.password,
+        name: res?.user?.name || res?.data?.user?.name,
+      });
       toast.success(res?.message || i18next.t("login.success"));
-      navigate(`${prefix}/Store/Orders`);
+      // Home page; orders are reached from "أهلاً ← لوحة التحكم"
+      navigate(prefix, { replace: true });
     },
     onError: (error) => {
       toast.error(getLoginErrorMessage(error, i18next.t("login.failed")));
     },
   });
 
-  const onSubmit = (values) => login(values);
+  // Ask for notification permission on this click and send the browser's
+  // FCM token with the login, so the server can push to this browser.
+  // If the user says no (or it's not supported), login works the same without it.
+  const [preparing, setPreparing] = useState(false);
+  const onSubmit = async (values) => {
+    setPreparing(true);
+    // Respect "تفعيل الإشعارات" if it was switched off on this browser
+    const fcm_token = pushSwitchedOff() ? null : await getFcmToken({ ask: true });
+    setPreparing(false);
+    if (import.meta.env.DEV) {
+      console.info(
+        fcm_token
+          ? `[fcm] ✅ token sent with login: ${fcm_token}`
+          : `[fcm] ❌ no token sent with login (permission: ${window.Notification?.permission})`,
+      );
+    }
+    login(fcm_token ? { ...values, fcm_token } : values);
+  };
 
   return (
     <div className="grid lg:grid-cols-12 grid-cols-1 gap-y-0 min-h-screen">
@@ -86,10 +109,20 @@ const Login = () => {
             error={errors.mobile?.message}
             className="mt-6"
           >
-            <MobileInput
-              id="mobile"
-              hasError={!!errors.mobile}
-              {...register("mobile")}
+            <Controller
+              name="mobile"
+              control={control}
+              render={({ field }) => (
+                <PhoneField
+                  id="mobile"
+                  name="username"
+                  autoComplete="username"
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  hasError={!!errors.mobile}
+                />
+              )}
             />
           </FormField>
 
@@ -101,6 +134,7 @@ const Login = () => {
           >
             <PasswordInput
               id="password"
+              name="password"
               autoComplete="current-password"
               hasError={!!errors.password}
               {...register("password")}
@@ -117,10 +151,10 @@ const Login = () => {
 
           <PrimaryButton
             type="submit"
-            disabled={isPending}
+            disabled={isPending || preparing}
             className="w-full mt-5 !h-[3rem] !rounded-lg"
           >
-            {isPending ? <Spinner /> : i18next.t("login.submit")}
+            {isPending || preparing ? <Spinner /> : i18next.t("login.submit")}
           </PrimaryButton>
 
           <p className="mt-5 text-center text-[#0E5C54] text-sm md:text-base">
