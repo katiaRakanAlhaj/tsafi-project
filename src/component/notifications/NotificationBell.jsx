@@ -11,7 +11,7 @@ import {
   isPushEnabled,
   pushSupported,
 } from "@/lib/pushPreference";
-import { getFcmToken, notificationPath, showSystemNotification } from "@/lib/firebase";
+import { notificationPath } from "@/lib/firebase";
 import { formatTimeAgo } from "@/utils/format";
 
 const t = (key, opts) => i18next.t(`notifications.${key}`, opts);
@@ -224,59 +224,6 @@ const NotificationBell = ({ variant = "dark" }) => {
             />
           </div>
 
-          {/* Development only: copy this browser's FCM token to send a test
-              notification from Firebase Console → Messaging → "Send test message" */}
-          {/* Development only: show a Chrome notification right now, without Firebase.
-              If this doesn't appear, the problem is Chrome/Windows settings, not the code. */}
-          {import.meta.env.DEV && (
-            <button
-              type="button"
-              onClick={async () => {
-                const regs = (await navigator.serviceWorker?.getRegistrations()) || [];
-                const swUrl = regs[0]?.active?.scriptURL || "";
-                const report = {
-                  permission: browserPermission(),
-                  switchOn: isPushEnabled(),
-                  serviceWorker: regs.length,
-                  // must be true, otherwise pushes from Google can't be received
-                  serviceWorkerHasConfig: swUrl.includes("projectId="),
-                };
-                console.info("[notifications] diagnostics:", report);
-                if (report.permission !== "granted") {
-                  return toast.error(`Permission is "${report.permission}" — allow notifications from the 🔒 icon`);
-                }
-                await showSystemNotification({
-                  title: "Tsafi — test",
-                  body: "If you see this, Chrome notifications work ✅",
-                  data: {},
-                });
-                toast.success("Test notification sent to Chrome");
-              }}
-              className="px-5 py-2.5 text-xs text-start text-[#6B7280] bg-[#FAFAF9] border-t border-black/5 hover:text-primary cursor-pointer"
-            >
-              🔔 Show test notification (dev only)
-            </button>
-          )}
-
-          {import.meta.env.DEV && enabled && (
-            <button
-              type="button"
-              onClick={async () => {
-                const token = await getFcmToken();
-                if (!token) return toast.error(t("failed"));
-                try {
-                  await navigator.clipboard.writeText(token);
-                  toast.success("FCM token copied");
-                } catch {
-                  console.info("[fcm] token:", token);
-                  toast("FCM token printed in the console");
-                }
-              }}
-              className="px-5 py-2.5 text-xs text-start text-[#6B7280] bg-[#FAFAF9] border-t border-black/5 hover:text-primary cursor-pointer"
-            >
-              🧪 Copy FCM token (dev only)
-            </button>
-          )}
         </div>
       )}
     </div>

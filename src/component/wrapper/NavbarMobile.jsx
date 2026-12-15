@@ -3,9 +3,10 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { handleDownloadClick } from "@/utils/openStore";
-import { getToken, getUser } from "@/utils/auth";
+import { useIsLoggedIn } from "@/utils/auth";
 import { saveLanguageOnServer } from "@/features/Login/api/language";
 import { Avatar, UserMenuItems } from "@/component/store/UserMenu";
+import { useAccount } from "@/component/store/useAccount";
 import NotificationBell from "@/component/notifications/NotificationBell";
 
 const navLinks = [
@@ -23,8 +24,8 @@ const NavbarMobile = ({ links }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   // Logged in: hide sign-up / login and show the user card in the menu
-  const isLoggedIn = !!getToken();
-  const user = getUser();
+  const isLoggedIn = useIsLoggedIn(); // updates on login / logout / expired session
+  const account = useAccount(); // store name + image
   const menuLinks = isLoggedIn
     ? navLinks.filter((l) => l.key !== "login" && l.key !== "sign_up")
     : navLinks;
@@ -79,10 +80,10 @@ const NavbarMobile = ({ links }) => {
               <button
                 type="button"
                 onClick={() => setIsOpen(true)}
-                aria-label={user?.name || "Account"}
+                aria-label={account.name || "Account"}
                 className="cursor-pointer"
               >
-                <Avatar name={user?.name} className="size-9 text-sm ring-2 ring-white/30" />
+                <Avatar name={account.name} image={account.image} className="size-9 text-sm ring-2 ring-white/30" />
               </button>
             )}
 
@@ -145,10 +146,10 @@ const NavbarMobile = ({ links }) => {
             {isLoggedIn && (
               <div className="mt-4 bg-white rounded-2xl overflow-hidden">
                 <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5">
-                  <Avatar name={user?.name} className="size-11 text-base" />
+                  <Avatar name={account.name} image={account.image} className="size-11 text-base" />
                   <div className="min-w-0">
                     <p className="text-xs text-[#6B7280]">{t("store.user_menu.welcome")}</p>
-                    <p className="font-bold text-[#1F2A37] truncate">{user?.name}</p>
+                    <p className="font-bold text-[#1F2A37] truncate">{account.name}</p>
                   </div>
                 </div>
                 <div className="p-2 flex flex-col">

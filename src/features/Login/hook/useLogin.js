@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { loginRequest } from "../api/login";
+import { setAuth } from "@/utils/auth";
 
 // Pull the token out of the response, whatever shape the backend uses
 const extractToken = (res) =>
@@ -14,10 +15,8 @@ export const useLogin = (options = {}) => {
     mutationFn: loginRequest,
     ...options,
     onSuccess: (res, variables, context) => {
-      const token = extractToken(res);
-      if (token) localStorage.setItem("token", token);
-      const user = res?.user || res?.data?.user;
-      if (user) localStorage.setItem("user", JSON.stringify(user));
+      // saves token + user and tells the whole site "logged in"
+      setAuth({ token: extractToken(res), user: res?.user || res?.data?.user });
       options.onSuccess?.(res, variables, context);
     },
   });

@@ -3,9 +3,10 @@ import { Link, Navigate, Outlet, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Menu } from "lucide-react";
 import logo from "@/assets/images/logo.svg";
-import { getToken, getUser } from "@/utils/auth";
+import { useIsLoggedIn } from "@/utils/auth";
 import StoreSidebar from "./StoreSidebar";
 import { Avatar } from "./UserMenu";
+import { useAccount } from "./useAccount";
 import NotificationBell from "@/component/notifications/NotificationBell";
 
 // Store dashboard layout. Only reachable when logged in.
@@ -15,7 +16,8 @@ const StoreLayout = () => {
   const { lang } = useParams();
   const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const user = getUser();
+  const account = useAccount(); // store name + image
+  const loggedIn = useIsLoggedIn();
 
   // lock page scroll + close with Escape while the drawer is open
   useEffect(() => {
@@ -29,7 +31,7 @@ const StoreLayout = () => {
     };
   }, [drawerOpen]);
 
-  if (!getToken()) {
+  if (!loggedIn) {
     return <Navigate to={`/${lang || "ar"}/Login`} replace />;
   }
 
@@ -60,8 +62,8 @@ const StoreLayout = () => {
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <button type="button" onClick={() => setDrawerOpen(true)} aria-label={user?.name} className="cursor-pointer">
-            <Avatar name={user?.name} className="size-9 text-sm ring-2 ring-white/30" />
+          <button type="button" onClick={() => setDrawerOpen(true)} aria-label={account.name} className="cursor-pointer">
+            <Avatar name={account.name} image={account.image} className="size-9 text-sm ring-2 ring-white/30" />
           </button>
         </div>
       </header>

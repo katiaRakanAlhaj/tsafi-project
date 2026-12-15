@@ -2,19 +2,34 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronDown, LogOut } from "lucide-react";
 import i18next from "i18next";
-import { getInitials, getUser } from "@/utils/auth";
+import { getInitials } from "@/utils/auth";
+import { useAccount } from "./useAccount";
 import { useLogoutAndLeave } from "@/features/Login/hook/useLogout";
 import { DASHBOARD_LINK } from "./storeLinks";
 
 const t = (key, opts) => i18next.t(`store.user_menu.${key}`, opts);
 
-export const Avatar = ({ name, className = "size-10 text-sm" }) => (
-  <span
-    className={`shrink-0 rounded-full bg-[#ff914d] text-[#102a2a] font-bold flex items-center justify-center ${className}`}
-  >
-    {getInitials(name) || "?"}
-  </span>
-);
+// Store image if there is one (and it loads), otherwise the name's initials
+export const Avatar = ({ name, image, className = "size-10 text-sm" }) => {
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (image && failedSrc !== image) {
+    return (
+      <img
+        src={image}
+        alt={name || ""}
+        onError={() => setFailedSrc(image)}
+        className={`shrink-0 rounded-full object-cover bg-white ${className}`}
+      />
+    );
+  }
+  return (
+    <span
+      className={`shrink-0 rounded-full bg-[#ff914d] text-[#102a2a] font-bold flex items-center justify-center ${className}`}
+    >
+      {getInitials(name) || "?"}
+    </span>
+  );
+};
 
 // Menu items shared by the dropdown and the mobile menu
 export const UserMenuItems = ({ onNavigate, itemClass }) => {
@@ -57,8 +72,7 @@ export const UserMenuItems = ({ onNavigate, itemClass }) => {
 const UserMenu = () => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const user = getUser();
-  const name = user?.name || "";
+  const { name, image, mobile } = useAccount(); // store name + image
 
   useEffect(() => {
     const onDown = (e) => {
@@ -82,7 +96,7 @@ const UserMenu = () => {
         aria-expanded={open}
         className="flex items-center gap-3 cursor-pointer text-white"
       >
-        <Avatar name={name} className="size-11 text-base ring-2 ring-white/30" />
+        <Avatar name={name} image={image} className="size-11 text-base ring-2 ring-white/30" />
         <span className="hidden xl:flex flex-col items-start leading-tight">
           <span className="text-xs text-white/75">{t("welcome")}</span>
           <span className="text-base font-bold max-w-[9rem] truncate">{name}</span>
@@ -99,12 +113,12 @@ const UserMenu = () => {
           className="absolute end-0 mt-3 w-72 bg-white rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.18)] border border-black/5 overflow-hidden z-50"
         >
           <div className="flex items-center gap-3 px-5 py-4 border-b border-black/5">
-            <Avatar name={name} className="size-12 text-base" />
+            <Avatar name={name} image={image} className="size-12 text-base" />
             <div className="min-w-0">
-              <p className="font-bold text-[#1F2A37] truncate">{name}</p>
-              {user?.mobile && (
+              <p className="font-bold text-[#1F2A37] truncate" dir="auto">{name}</p>
+              {mobile && mobile !== name && (
                 <p dir="ltr" className="text-xs text-[#6B7280] text-start">
-                  {user.mobile}
+                  +{String(mobile).replace(/^\+/, "")}
                 </p>
               )}
             </div>

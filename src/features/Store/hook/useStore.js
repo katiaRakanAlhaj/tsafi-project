@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import i18next from "i18next";
 import { toItem, toList } from "@/api/unwrap";
+import { useIsLoggedIn } from "@/utils/auth";
 import {
   acceptOrder,
   addOffer,
@@ -121,11 +122,12 @@ export const useRepostOffer = (options = {}) => {
 //   items === null -> the store's category is unknown (let the user choose).
 
 // restaurant_id from the same cached my-offers request
-const useRestaurantId = () =>
+const useRestaurantId = ({ enabled = true } = {}) =>
   useQuery({
     queryKey: ["store-offers"],
     queryFn: fetchMyOffers,
     select: (body) => body?.restaurant_id ?? null,
+    enabled,
     retry: 1,
   });
 
@@ -162,4 +164,26 @@ export const useStoreCategories = () => {
   if (isLoading) return { items: null, isLoading: true };
   if (!category) return { items: null, isLoading: false };
   return { items: isMain ? subs.data || [] : [category], isLoading: false };
+};
+
+
+// ---------- The logged-in store's name + image (navbar "Welcome", sidebar…) ----------
+// GET /meals/my-offers -> restaurant_id, then GET /v2/showStore/{id} -> restaurant.name / image.
+// The account's own name is often just the mobile number, so the store's details read better.
+// Returns { name, image } — null values while loading (callers fall back to the account name).
+export const useStoreProfile = () => {
+  const loggedIn = useIsLoggedIn();
+  const restaurant = useRestaurantId({ enabled: loggedIn });
+  const store = useQuery({
+    queryKey: ["store-info", restaurant.data],
+    queryFn: () => fetchStore(restaurant.data),
+    select: (body) => ({
+      name: body?.restaurant?.name || null,
+      image: body?.restaurant?.image || null,
+    }),
+    enabled: loggedIn && !!restaurant.data,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+  });
+  return store.data || { name: null, image: null };
 };

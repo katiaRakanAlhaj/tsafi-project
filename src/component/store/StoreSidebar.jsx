@@ -2,10 +2,10 @@ import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Globe, Home, LogOut, X } from "lucide-react";
 import logo from "@/assets/images/logo.svg";
-import { getUser } from "@/utils/auth";
 import { useLogoutAndLeave } from "@/features/Login/hook/useLogout";
 import { saveLanguageOnServer } from "@/features/Login/api/language";
 import { Avatar } from "./UserMenu";
+import { useAccount } from "./useAccount";
 import { STORE_LINKS } from "./storeLinks";
 
 const itemBase =
@@ -18,7 +18,7 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
   const { lang } = useParams();
   const prefix = `/${lang || "ar"}`;
   const isAr = i18n.language.startsWith("ar");
-  const user = getUser();
+  const account = useAccount(); // store name + image
   const { mutate: logout, isPending } = useLogoutAndLeave();
 
   const toggleLanguage = async () => {
@@ -58,10 +58,10 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
 
       {/* Welcome, name */}
       <div className="flex items-center gap-3 px-6 py-5 border-b border-black/5">
-        <Avatar name={user?.name} className="size-12 text-base" />
+        <Avatar name={account.name} image={account.image} className="size-12 text-base" />
         <div className="min-w-0">
           <p className="text-xs text-[#6B7280]">{t("store.user_menu.welcome")}</p>
-          <p className="font-bold text-[#1F2A37] truncate">{user?.name}</p>
+          <p className="font-bold text-[#1F2A37] truncate">{account.name}</p>
         </div>
       </div>
 

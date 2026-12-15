@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { scrollToDownload } from "@/utils/scrollToDownload";
-import { getToken } from "@/utils/auth";
+import { useIsLoggedIn } from "@/utils/auth";
 import { saveLanguageOnServer } from "@/features/Login/api/language";
 import UserMenu from "@/component/store/UserMenu";
 import NotificationBell from "@/component/notifications/NotificationBell";
@@ -24,7 +24,7 @@ const Navbar = () => {
   const isAr = i18n.language.startsWith("ar");
 
   // Logged in: hide sign-up / login — the "Welcome, name" menu replaces them
-  const isLoggedIn = !!getToken();
+  const isLoggedIn = useIsLoggedIn(); // updates on login / logout / expired session
   const links = isLoggedIn
     ? navLinks.filter((l) => l.key !== "login" && l.key !== "sign_up")
     : navLinks;

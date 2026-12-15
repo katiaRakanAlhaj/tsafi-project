@@ -1,6 +1,8 @@
 // src/api/axios.js
 import axios from "axios";
+import toast from "react-hot-toast";
 import i18n from "../i18n/i18n";
+import { clearAuth } from "@/utils/auth";
 
 const api = axios.create({
   baseURL: "https://tsafi.e-solutionsgroup.org/api",
@@ -62,7 +64,41 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    handleExpiredSession(error);
+    return Promise.reject(error);
+  }
 );
+
+// The server answered 401 to a request that carried our token -> that session is
+// gone (account deleted, token revoked/expired, logged out on another device).
+// Log out here too: hide "Welcome" + the bell, stop calling protected APIs,
+// and let the user log in to another account or create a new store.
+// (A 401 from the login request itself is just a wrong password — not this.)
+let expiredHandled = false;
+function handleExpiredSession(error) {
+  const status = error?.response?.status;
+  const config = error?.config || {};
+  const auth =
+    typeof config.headers?.get === "function"
+      ? config.headers.get("Authorization")
+      : config.headers?.Authorization;
+  const isAuthCall = /\/(login|logout)$/.test(config.url || "");
+  if (status !== 401 || !auth || isAuthCall) return;
+
+  // only if the token that failed is still the one we have (not already replaced by a new login)
+  if (auth !== `Bearer ${localStorage.getItem("token")}`) return;
+
+  clearAuth();
+  if (expiredHandled) return; // several requests can fail at once — one message is enough
+  expiredHandled = true;
+  setTimeout(() => (expiredHandled = false), 3000);
+
+  toast.error(i18n.t("auth.session_expired"));
+  const lang = getLang();
+  if (/\/Store(\/|$)/.test(window.location.pathname)) {
+    window.location.assign(`/${lang}/Login`);
+  }
+}
 
 export default api;

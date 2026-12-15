@@ -224,5 +224,100 @@
     "blocked_short": "Blocked in browser settings",
     "failed": "Couldn't turn on notifications. Try again.",
     "unsupported": "Not supported in this browser"
+  },
+  "storeSignup": {
+    "optional": "optional",
+    "loading": "Loading…",
+    "step_of": "Step {{step}} of {{total}}",
+    "phone": {
+      "title": "Verify your phone number",
+      "subtitle": "Enter your phone number to receive a verification code (OTP).",
+      "send_code": "Send code"
+    },
+    "otp": {
+      "title": "Verification code",
+      "subtitle": "We sent a 4-digit code to",
+      "confirm": "Confirm code",
+      "resend": "Resend code",
+      "resend_in": "Resend in {{seconds}} seconds",
+      "sent": "Code sent successfully!",
+      "verified": "Number verified"
+    },
+    "account": {
+      "title": "Account details",
+      "owner_name": "Owner name",
+      "password_confirmation": "Confirm password",
+      "email": "Email",
+      "mobile_verified": "Verified number"
+    },
+    "location": {
+      "title": "Location",
+      "country": "Country",
+      "choose_country": "Choose the country",
+      "governorate": "City",
+      "choose_governorate": "Choose the city",
+      "pin": "Store location on the map",
+      "my_location": "My current location",
+      "tap_map": "Tap the map to place your store",
+      "gps_unsupported": "Your browser can't detect location",
+      "gps_denied": "Couldn't get your location — allow location access, or tap the map",
+      "address": "Detailed address",
+      "address_placeholder": "Enter the address in detail",
+      "landmark": "Landmark",
+      "landmark_placeholder": "e.g. near the park"
+    },
+    "store": {
+      "title": "Store details",
+      "store_name": "Store name",
+      "category": "Category",
+      "choose_category": "Choose the category",
+      "image": "Store image",
+      "add_image": "Add a store image",
+      "image_hint": "Click or drag an image here (max 5 MB)",
+      "change_image": "Change image",
+      "about": "Store description",
+      "about_placeholder": "Tell customers about your store",
+      "fee_note": "Note: the packaging price is a separate amount, and 10% of profits goes to the app."
+    },
+    "review": {
+      "title": "Review your details",
+      "store": "Store",
+      "owner": "Store owner",
+      "mobile": "Phone number",
+      "location": "Location",
+      "category": "Category",
+      "edit": "Edit",
+      "submit": "Submit request"
+    },
+    "pending": {
+      "title": "Your request is under review",
+      "subtitle": "We received your request. We'll review your store details and contact you within 24 hours.",
+      "notify": "You'll get a notification as soon as it's approved",
+      "ok": "OK"
+    },
+    "errors": {
+      "mobile": "Enter your phone number",
+      "mobile_invalid": "Enter a valid phone number",
+      "otp": "Enter the 4-digit code",
+      "otp_wrong": "The code is wrong or expired",
+      "owner_name": "Enter the owner's name",
+      "password_min": "Password must be at least 8 characters",
+      "password_match": "Passwords don't match",
+      "email": "Enter a valid email",
+      "country": "Choose the country",
+      "governorate": "Choose the city",
+      "location": "Place your store on the map",
+      "address": "Enter the address",
+      "store_name": "Enter the store name",
+      "category": "Choose the category",
+      "image": "Add a store image",
+      "image_type": "The file must be an image",
+      "image_size": "The image must be 5 MB or less",
+      "token": "Your verification expired — verify your number again",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "auth": {
+    "session_expired": "Your session has ended. Please log in again."
   }
 }

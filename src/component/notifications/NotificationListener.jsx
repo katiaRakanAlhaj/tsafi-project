@@ -9,7 +9,7 @@ import {
   orderIdOf,
   showSystemNotification,
 } from "@/lib/firebase";
-import { getToken } from "@/utils/auth";
+import { useIsLoggedIn } from "@/utils/auth";
 import { isPushEnabled } from "@/lib/pushPreference";
 import {
   NOTIFICATIONS_KEY,
@@ -26,11 +26,20 @@ const NotificationListener = () => {
   const navigate = useNavigate();
   const { lang } = useParams();
   const queryClient = useQueryClient();
-  const loggedIn = !!getToken();
+  const loggedIn = useIsLoggedIn();
 
   // The ONE place that polls GET /v2/notifications (every minute, only while the tab is visible).
   // All bells share this data, so the page makes a single request each time.
   useNotifications({ poll: true });
+
+  // Logged out (button, or the server said the session is gone):
+  // drop the previous account's data so the next account never sees it.
+  useEffect(() => {
+    if (loggedIn) return;
+    ["notifications", "store-orders", "store-order", "store-offers", "store-info", "store-parent-category"].forEach(
+      (key) => queryClient.removeQueries({ queryKey: [key] }),
+    );
+  }, [loggedIn, queryClient]);
 
   useEffect(() => {
     if (!loggedIn) return undefined;
