@@ -28,6 +28,7 @@ export const getUser = () => {
 export const setAuth = ({ token, user }) => {
   try {
     if (token) localStorage.setItem("token", token);
+    localStorage.removeItem(GUEST_KEY); // a real login ends guest mode
     if (user) localStorage.setItem("user", JSON.stringify(user));
   } catch {
     /* ignore */
@@ -39,6 +40,37 @@ export const clearAuth = () => {
   try {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+  } catch {
+    /* ignore */
+  }
+  notify();
+};
+
+// ---------- Guest ("Browse as guest" on the login page) ----------
+// A guest has no token: in the dashboard they only see Privacy policy,
+// Terms, language and home page (store pages need a token).
+const GUEST_KEY = "guest";
+
+export const isGuest = () => {
+  try {
+    return !getToken() && localStorage.getItem(GUEST_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+export const setGuest = () => {
+  try {
+    localStorage.setItem(GUEST_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+  notify();
+};
+
+export const clearGuest = () => {
+  try {
+    localStorage.removeItem(GUEST_KEY);
   } catch {
     /* ignore */
   }
@@ -57,6 +89,9 @@ const subscribe = (callback) => {
 
 /** true while a user is logged in; components using it update on login/logout */
 export const useIsLoggedIn = () => useSyncExternalStore(subscribe, () => !!getToken());
+
+/** true while browsing as a guest (no token) */
+export const useIsGuest = () => useSyncExternalStore(subscribe, isGuest);
 
 // "jalal qaism" -> "JQ"
 export const getInitials = (name = "") =>

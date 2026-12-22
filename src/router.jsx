@@ -19,6 +19,7 @@ import OrderDetails from "./pages/store/OrderDetails";
 import Offers from "./pages/store/Offers";
 import AddOffer from "./pages/store/AddOffer";
 import RepostOffer from "./pages/store/RepostOffer";
+import Legal from "./pages/store/Legal";
 import NotificationListener from "./component/notifications/NotificationListener";
 const SUPPORTED_LANGS = ["en", "ar"];
 const DEFAULT_LANG = "ar";
@@ -101,6 +102,8 @@ export const router = createBrowserRouter([
           { path: "Offers", element: <Offers /> },
           { path: "Offers/New", element: <AddOffer /> },
           { path: "Offers/:id/Repost", element: <RepostOffer /> },
+          { path: "Privacy", element: <Legal key="privacy" field="privacy_policy" titleKey="store.nav.privacy" /> },
+          { path: "Terms", element: <Legal key="terms" field="terms" titleKey="store.nav.terms" /> },
         ],
       },
       {
@@ -111,6 +114,9 @@ export const router = createBrowserRouter([
           { path: "SignUp", element: <SignUp /> },
           { path: "Login", element: <Login /> },
           { path: "ForgotPassword", element: <ForgotPassword /> },
+          // Same texts for visitors who are not logged in (the footer sends logged-in stores to the dashboard)
+          { path: "Privacy", element: <Legal key="privacy" field="privacy_policy" titleKey="store.nav.privacy" standalone /> },
+          { path: "Terms", element: <Legal key="terms" field="terms" titleKey="store.nav.terms" standalone /> },
 
           { path: "*", element: <PageNotFound /> },
         ],

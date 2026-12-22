@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getFcmToken } from "@/lib/firebase";
-import { pushSwitchedOff } from "@/lib/pushPreference";import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import i18next from "i18next";
@@ -11,6 +11,7 @@ import PrimaryButton from "@/component/ux/primaryButton";
 import { FormField, PasswordInput, Spinner } from "@/component/ux/formField";
 import PhoneField from "@/component/ux/phoneField";
 import { saveLoginToBrowser } from "@/utils/savedLogin";
+import { setGuest } from "@/utils/auth";
 import { useLogin, getLoginErrorMessage } from "@/features/Login/hook/useLogin";
 import AccountTypeSelector from "@/features/Login/component/accountTypeSelector";
 import { loginSchema } from "@/features/Login/schema/authSchemas";
@@ -60,7 +61,7 @@ const Login = () => {
   const onSubmit = async (values) => {
     setPreparing(true);
     // Respect "تفعيل الإشعارات" if it was switched off on this browser
-    const fcm_token = pushSwitchedOff() ? null : await getFcmToken({ ask: true });
+    const fcm_token = await getFcmToken({ ask: true });
     setPreparing(false);
     if (import.meta.env.DEV) {
       console.info(
@@ -167,6 +168,23 @@ const Login = () => {
               {i18next.t("login.create_account")}
             </button>
           </p>
+
+          {/* Browse as guest: no login, home page shows "Welcome, Guest" */}
+          <div className="mt-5 flex items-center gap-3 text-[#6B7280] text-xs">
+            <span className="h-px flex-1 bg-black/10" />
+            {i18next.t("login.or")}
+            <span className="h-px flex-1 bg-black/10" />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setGuest();
+              navigate(prefix, { replace: true });
+            }}
+            className="mt-4 w-full h-[3rem] rounded-lg border-2 border-primary text-primary font-bold hover:bg-primary hover:text-white transition-colors cursor-pointer"
+          >
+            {i18next.t("login.browse_as_guest")}
+          </button>
 
           {/* <button
             type="button"

@@ -1,7 +1,6 @@
 import client from "@/api/client";
 import { getToken, getUser } from "@/utils/auth";
 import { getFcmToken } from "@/lib/firebase";
-import { pushSwitchedOff } from "@/lib/pushPreference";
 
 // POST /user/language  { locale: "ar" | "en", fcm_token? }   (Postman: "تغيير اللغة")
 // Tells the server which language this user wants — the backend uses it for the
@@ -23,7 +22,7 @@ export const saveLanguageOnServer = async (locale) => {
   if (!locale || !getToken()) return;
   try {
     // current token of this browser (no permission prompt here)
-    const fcm_token = pushSwitchedOff() ? null : await getFcmToken();
+    const fcm_token = await getFcmToken();
     await updateUserLanguage(locale, fcm_token);
     const user = getUser();
     if (user) localStorage.setItem("user", JSON.stringify({ ...user, locale }));

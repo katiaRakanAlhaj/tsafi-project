@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Store } from "lucide-react";
 import i18next from "i18next";
-import { getInitials } from "@/utils/auth";
+import { clearGuest, getInitials, useIsGuest } from "@/utils/auth";
 import { useAccount } from "./useAccount";
 import { useLogoutAndLeave } from "@/features/Login/hook/useLogout";
-import { DASHBOARD_LINK } from "./storeLinks";
+import { DASHBOARD_LINK, GUEST_DASHBOARD_LINK } from "./storeLinks";
 
 const t = (key, opts) => i18next.t(`store.user_menu.${key}`, opts);
 
@@ -36,11 +36,12 @@ export const UserMenuItems = ({ onNavigate, itemClass }) => {
   const { lang } = useParams();
   const prefix = `/${lang || "ar"}`;
   const { mutate: logout, isPending } = useLogoutAndLeave();
+  const guest = useIsGuest();
 
   return (
     <>
       {/* Only the dashboard here — orders/offers live inside the dashboard's side menu */}
-      {[DASHBOARD_LINK].map(({ key, path, icon: Icon }) => (
+      {[guest ? GUEST_DASHBOARD_LINK : DASHBOARD_LINK].map(({ key, path, icon: Icon }) => (
         <Link key={key} to={`${prefix}/${path}`} onClick={onNavigate} className={itemClass}>
           <span className="size-9 rounded-full bg-[#F3F4F6] text-[#374151] flex items-center justify-center shrink-0">
             <Icon size={17} />
@@ -49,6 +50,23 @@ export const UserMenuItems = ({ onNavigate, itemClass }) => {
         </Link>
       ))}
       <div className="h-px bg-black/5 my-1" />
+      {guest ? (
+        // Guest: no logout — offer log in / create a store account (ends guest mode)
+        <>
+          <Link to={`${prefix}/Login`} onClick={() => { clearGuest(); onNavigate?.(); }} className={`${itemClass} text-primary font-semibold`}>
+            <span className="size-9 rounded-full bg-[#EEF3F2] text-primary flex items-center justify-center shrink-0">
+              <LogIn size={17} className="rtl:rotate-180" />
+            </span>
+            {i18next.t("store.nav.login")}
+          </Link>
+          <Link to={`${prefix}/SignUp`} onClick={() => { clearGuest(); onNavigate?.(); }} className={itemClass}>
+            <span className="size-9 rounded-full bg-[#F3F4F6] text-[#374151] flex items-center justify-center shrink-0">
+              <Store size={17} />
+            </span>
+            {i18next.t("store.nav.sign_up")}
+          </Link>
+        </>
+      ) : (
       <button
         type="button"
         onClick={() => logout()}
@@ -64,6 +82,7 @@ export const UserMenuItems = ({ onNavigate, itemClass }) => {
         </span>
         {i18next.t("store.nav.logout")}
       </button>
+      )}
     </>
   );
 };

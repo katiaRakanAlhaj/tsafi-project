@@ -1,12 +1,13 @@
 import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Globe, Home, LogOut, X } from "lucide-react";
+import { Globe, Home, LogIn, LogOut, Store, X } from "lucide-react";
 import logo from "@/assets/images/logo.svg";
 import { useLogoutAndLeave } from "@/features/Login/hook/useLogout";
+import { clearGuest } from "@/utils/auth";
 import { saveLanguageOnServer } from "@/features/Login/api/language";
 import { Avatar } from "./UserMenu";
 import { useAccount } from "./useAccount";
-import { STORE_LINKS } from "./storeLinks";
+import { LEGAL_LINKS, STORE_LINKS } from "./storeLinks";
 
 const itemBase =
   "flex items-center gap-3.5 px-6 py-3.5 text-[0.95rem] transition-colors w-full text-start cursor-pointer";
@@ -18,7 +19,8 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
   const { lang } = useParams();
   const prefix = `/${lang || "ar"}`;
   const isAr = i18n.language.startsWith("ar");
-  const account = useAccount(); // store name + image
+  const account = useAccount(); // store name + image (or "Guest")
+  const guest = account.isGuest; // guest: no store pages, no logout
   const { mutate: logout, isPending } = useLogoutAndLeave();
 
   const toggleLanguage = async () => {
@@ -66,9 +68,21 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
       </div>
 
       {/* Dashboard pages */}
+      {!guest && (
       <nav className="py-3 flex flex-col">
         {STORE_LINKS.map(({ key, path, icon: Icon, end }) => (
           <NavLink key={key} to={`${prefix}/${path}`} end={end} onClick={onNavigate} className={navClass}>
+            <Icon size={20} strokeWidth={1.75} />
+            {t(`store.nav.${key}`)}
+          </NavLink>
+        ))}
+      </nav>
+      )}
+
+      {/* Privacy policy / Terms (text from the API) */}
+      <nav className={`py-3 flex flex-col ${guest ? "" : "border-t border-black/5"}`}>
+        {LEGAL_LINKS.map(({ key, path, icon: Icon }) => (
+          <NavLink key={key} to={`${prefix}/${path}`} onClick={onNavigate} className={navClass}>
             <Icon size={20} strokeWidth={1.75} />
             {t(`store.nav.${key}`)}
           </NavLink>
@@ -84,6 +98,19 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
           <Globe size={20} strokeWidth={1.75} />
           {isAr ? "English" : "العربية"}
         </button>
+        {guest ? (
+          // Guest: log in / create a store account (ends guest mode)
+          <>
+            <Link to={`${prefix}/Login`} onClick={() => { clearGuest(); onNavigate?.(); }} className={`${itemBase} text-primary font-semibold hover:bg-[#EEF3F2]`}>
+              <LogIn size={20} strokeWidth={1.75} className="rtl:rotate-180" />
+              {t("store.nav.login")}
+            </Link>
+            <Link to={`${prefix}/SignUp`} onClick={() => { clearGuest(); onNavigate?.(); }} className={`${itemBase} text-[#374151] hover:bg-[#EEF3F2]`}>
+              <Store size={20} strokeWidth={1.75} />
+              {t("store.nav.sign_up")}
+            </Link>
+          </>
+        ) : (
         <button
           type="button"
           onClick={() => logout()}
@@ -97,6 +124,7 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
           )}
           {t("store.nav.logout")}
         </button>
+        )}
       </div>
     </aside>
   );

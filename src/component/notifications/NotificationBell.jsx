@@ -1,53 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Bell, CheckCheck, Package, BellOff } from "lucide-react";
-import toast from "react-hot-toast";
 import i18next from "i18next";
 import { useMarkRead, useNotifications } from "@/features/Notifications/hook/useNotifications";
-import {
-  browserPermission,
-  disablePush,
-  enablePush,
-  isPushEnabled,
-  pushSupported,
-} from "@/lib/pushPreference";
 import { notificationPath } from "@/lib/firebase";
 import { formatTimeAgo } from "@/utils/format";
 
 const t = (key, opts) => i18next.t(`notifications.${key}`, opts);
 
-// On/off switch
-const Switch = ({ checked, onChange, disabled, label }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={checked}
-    aria-label={label}
-    disabled={disabled}
-    onClick={onChange}
-    className={`relative shrink-0 w-12 h-7 rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait ${
-      checked ? "bg-[#22C55E]" : "bg-[#D1D5DB]"
-    }`}
-  >
-    <span
-      className={`absolute top-1 size-5 rounded-full bg-white shadow transition-all ${
-        checked ? "start-6" : "start-1"
-      }`}
-    />
-  </button>
-);
-
 /**
  * Bell with unread badge + dropdown list (GET /v2/notifications),
- * "mark all as read" and the "enable notifications" switch.
+ * and "mark all as read".
  * variant: "dark" = on the green header (white bell), "light" = on a light background.
  */
 const NotificationBell = ({ variant = "dark" }) => {
   const navigate = useNavigate();
   const { lang } = useParams();
   const [open, setOpen] = useState(false);
-  const [enabled, setEnabled] = useState(isPushEnabled);
-  const [switching, setSwitching] = useState(false);
   const ref = useRef(null);
 
   const { data, isLoading, isError, refetch } = useNotifications();
@@ -71,22 +40,6 @@ const NotificationBell = ({ variant = "dark" }) => {
     if (!n.isRead) markRead.mutate({ id: n.id });
     setOpen(false);
     navigate(notificationPath({ order_id: n.orderId }, lang || "ar"));
-  };
-
-  const toggle = async () => {
-    setSwitching(true);
-    if (enabled) {
-      await disablePush();
-      setEnabled(false);
-      toast.success(t("turned_off"));
-    } else {
-      const result = await enablePush();
-      setEnabled(result === "on");
-      if (result === "on") toast.success(t("turned_on"));
-      else if (result === "blocked") toast.error(t("blocked"), { duration: 6000 });
-      else toast.error(t("failed"));
-    }
-    setSwitching(false);
   };
 
   const bellClass =
@@ -204,24 +157,6 @@ const NotificationBell = ({ variant = "dark" }) => {
                 ))}
               </ul>
             )}
-          </div>
-
-          {/* Enable notifications */}
-          <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-black/5 bg-white">
-            <div className="min-w-0">
-              <p className="text-sm text-[#374151]">{t("enable")}</p>
-              {!pushSupported() ? (
-                <p className="text-xs text-[#9CA3AF]">{t("unsupported")}</p>
-              ) : browserPermission() === "denied" ? (
-                <p className="text-xs text-[#d22e2e]">{t("blocked_short")}</p>
-              ) : null}
-            </div>
-            <Switch
-              checked={enabled}
-              onChange={toggle}
-              disabled={switching || !pushSupported()}
-              label={t("enable")}
-            />
           </div>
 
         </div>

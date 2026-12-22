@@ -56,7 +56,9 @@
     "type_required": "Choose how you want to log in",
     "country_code": "Country code",
     "search_country": "Search country or code",
-    "no_country": "No country found"
+    "no_country": "No country found",
+    "or": "or",
+    "browse_as_guest": "Browse as guest"
   },
   "forgot": {
     "title": "Forgot your password?",
@@ -89,7 +91,11 @@
       "logout": "Log out",
       "logged_out": "Logged out",
       "dashboard": "Dashboard",
-      "home": "Home page"
+      "home": "Home page",
+      "privacy": "Privacy policy",
+      "terms": "Terms & conditions",
+      "login": "Log in",
+      "sign_up": "Create a store account"
     },
     "back": "Back",
     "copy": "Copy",
@@ -207,7 +213,13 @@
       "welcome": "Welcome"
     },
     "open_menu": "Open menu",
-    "close_menu": "Close menu"
+    "close_menu": "Close menu",
+    "legal": {
+      "empty": "No content has been added yet."
+    },
+    "guest": {
+      "name": "Guest"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -216,14 +228,7 @@
     "bell_unread_other": "Notifications, {{count}} unread",
     "empty": "No notifications yet.",
     "load_error": "Couldn't load notifications.",
-    "untitled": "Notification",
-    "enable": "Enable notifications",
-    "turned_on": "Notifications turned on",
-    "turned_off": "Notifications turned off",
-    "blocked": "Notifications are blocked in your browser. Allow them from the lock icon next to the address bar, then try again.",
-    "blocked_short": "Blocked in browser settings",
-    "failed": "Couldn't turn on notifications. Try again.",
-    "unsupported": "Not supported in this browser"
+    "untitled": "Notification"
   },
   "storeSignup": {
     "optional": "optional",

@@ -1,4 +1,5 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { useIsGuest, useIsLoggedIn } from "@/utils/auth";
 import facebook from "@/assets/images/facebook.svg";
 import linkedIn from "@/assets/images/linkedIn.svg";
 import tiktok from "@/assets/images/tiktok.svg";
@@ -19,6 +20,9 @@ const socialIcons = {
 
 const Footer = ({ footerData }) => {
   const location = useLocation();
+  const { lang } = useParams();
+  const loggedIn = useIsLoggedIn();
+  const guest = useIsGuest();
   const path = location.pathname.toLowerCase();
   const isAbout = path.includes("about");
   const isSignUp = path.includes("signup") || path.includes("login") || path.includes("forgotpassword");
@@ -33,12 +37,15 @@ const Footer = ({ footerData }) => {
     (item) => socialIcons[item.key] && item.url,
   );
 
+  // Privacy / Terms: logged-in store or guest -> opens the page inside the dashboard,
+  // visitor -> the same page on the public site (the dashboard needs login).
+  const legalBase = `/${lang || "ar"}${loggedIn || guest ? "/Store" : ""}`;
   const footerItems = [
-    { key: "legal", path: "#" },
-    { key: "privacy_policy", path: "#" },
-    { key: "cookie_policy", path: "#" },
-    { key: "terms_and_conditions", path: "#" },
-    { key: "food_waste_sources", path: "#" },
+    // { key: "legal" },
+    { key: "privacy_policy", path: `${legalBase}/Privacy` },
+    // { key: "cookie_policy" },
+    { key: "terms_and_conditions", path: `${legalBase}/Terms` },
+    // { key: "food_waste_sources" },
   ];
 
   return (
@@ -110,14 +117,25 @@ const Footer = ({ footerData }) => {
         </h1>
 
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 px-[1rem] lg:gap-x-[8rem] md:gap-x-[2rem] md:px-0">
-          {footerItems.map((item) => (
-            <div
-              key={item}
-              className="text-white lg:text-lg text-sm cursor-pointer whitespace-nowrap"
-            >
-              {i18next.t(`footer.${item.key}`)}
-            </div>
-          ))}
+          {footerItems.map((item) =>
+            item.path ? (
+              <Link
+                key={item.key}
+                to={item.path}
+                onClick={() => window.scrollTo(0, 0)}
+                className="text-white lg:text-lg text-sm whitespace-nowrap hover:underline underline-offset-4"
+              >
+                {i18next.t(`footer.${item.key}`)}
+              </Link>
+            ) : (
+              <div
+                key={item.key}
+                className="text-white lg:text-lg text-sm cursor-pointer whitespace-nowrap"
+              >
+                {i18next.t(`footer.${item.key}`)}
+              </div>
+            ),
+          )}
         </div>
 
         <p className="text-[#F2F2F2CF] lg:text-lg md:text-md text-sm">

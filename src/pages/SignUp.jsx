@@ -8,7 +8,7 @@ import i18next from "i18next";
 import signUpImage from "@/assets/images/signUpImage.jpg";
 import { getErrorMessage } from "@/api/unwrap";
 import { getFcmToken } from "@/lib/firebase";
-import { pushSwitchedOff } from "@/lib/pushPreference";
+
 import { EMPTY_SIGNUP, STEP_FIELDS, fieldStep, signupSchema } from "@/features/StoreSignup/schema";
 import { registerStore, sendRegisterOtp, verifyRegisterOtp } from "@/features/StoreSignup/api/signupApi";
 import StepPhone from "@/features/StoreSignup/component/stepPhone";
@@ -141,7 +141,7 @@ const SignUp = () => {
     // so the store gets a push as soon as the admin approves it.
     // Refused / not supported -> the request is sent without it, as before.
     setPreparing(true);
-    const fcm_token = pushSwitchedOff() ? null : await getFcmToken({ ask: true });
+    const fcm_token = await getFcmToken({ ask: true });
     setPreparing(false);
 
     register.mutate({

@@ -10,7 +10,6 @@ import {
   showSystemNotification,
 } from "@/lib/firebase";
 import { useIsLoggedIn } from "@/utils/auth";
-import { isPushEnabled } from "@/lib/pushPreference";
 import {
   NOTIFICATIONS_KEY,
   useNotifications,
@@ -57,8 +56,6 @@ const NotificationListener = () => {
       queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
       if (orderIdOf(data)) queryClient.invalidateQueries({ queryKey: ["store-order"] });
 
-      // Switched off with "تفعيل الإشعارات" -> keep the list fresh, but no popup
-      if (!isPushEnabled()) return;
 
       // Chrome / Windows notification (also while the site is open)
       showSystemNotification({ title, body, data });

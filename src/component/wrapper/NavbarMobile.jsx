@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { handleDownloadClick } from "@/utils/openStore";
-import { useIsLoggedIn } from "@/utils/auth";
+import { useIsGuest, useIsLoggedIn } from "@/utils/auth";
 import { saveLanguageOnServer } from "@/features/Login/api/language";
 import { Avatar, UserMenuItems } from "@/component/store/UserMenu";
 import { useAccount } from "@/component/store/useAccount";
@@ -25,8 +25,10 @@ const NavbarMobile = ({ links }) => {
 
   // Logged in: hide sign-up / login and show the user card in the menu
   const isLoggedIn = useIsLoggedIn(); // updates on login / logout / expired session
-  const account = useAccount(); // store name + image
-  const menuLinks = isLoggedIn
+  const isGuest = useIsGuest(); // "Browse as guest" -> "Welcome, Guest" card
+  const hasAccountMenu = isLoggedIn || isGuest;
+  const account = useAccount(); // store name + image (or "Guest")
+  const menuLinks = hasAccountMenu
     ? navLinks.filter((l) => l.key !== "login" && l.key !== "sign_up")
     : navLinks;
 
@@ -76,7 +78,7 @@ const NavbarMobile = ({ links }) => {
           {/* Right side: Language + Hamburger */}
           <div className="flex items-center gap-3">
             {isLoggedIn && <NotificationBell />}
-            {isLoggedIn && (
+            {hasAccountMenu && (
               <button
                 type="button"
                 onClick={() => setIsOpen(true)}
@@ -143,7 +145,7 @@ const NavbarMobile = ({ links }) => {
         {/* Dropdown menu */}
         {isOpen && (
           <div className="bg-primary border-t border-white/10 px-4 pb-4">
-            {isLoggedIn && (
+            {hasAccountMenu && (
               <div className="mt-4 bg-white rounded-2xl overflow-hidden">
                 <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5">
                   <Avatar name={account.name} image={account.image} className="size-11 text-base" />
