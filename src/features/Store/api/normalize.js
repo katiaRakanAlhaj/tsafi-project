@@ -137,6 +137,32 @@ export const normalizeOffer = (offer) => {
   };
 };
 
+// GET /v3/schedules -> { restaurant_id, items: [{ meal_id, title, description, image,
+//   price_before, price_after, notes, instance_id, start_time, … (null until the offer is created),
+//   schedule: { id, is_active, next_offer_at, weekly_quantity, days: [{ day, quantity, from, to }] } }], meta }
+export const normalizeSchedule = (item) => {
+  const { priceBefore, priceAfter, name, description, image } = normalizeOffer(item);
+  const s = item?.schedule || {};
+  return {
+    id: s.id, // the id used by edit and pause / resume
+    name,
+    description,
+    image,
+    priceBefore,
+    priceAfter,
+    notes: first(item?.notes, ""),
+    nextOfferAt: s.next_offer_at || null, // known even before that offer is created
+    isActive: s.is_active === true,
+    weeklyQuantity: Number(s.weekly_quantity) || 0,
+    days: (s.days || []).map((d) => ({
+      day: d.day,
+      quantity: Number(d.quantity) || 0,
+      from: String(d.from || "").slice(0, 5),
+      to: String(d.to || "").slice(0, 5),
+    })),
+  };
+};
+
 // ---------- Categories ----------
 
 // /v2/categories -> { status, items: [{ id, title, title_en, image }], pagination }

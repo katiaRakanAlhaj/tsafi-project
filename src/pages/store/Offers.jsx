@@ -8,17 +8,26 @@ import {
   PageHeader,
   SegmentedTabs,
 } from "@/component/store/ui";
+import Pagination from "@/component/store/Pagination";
 import OfferCard from "@/features/Store/component/offerCard";
-import { useMyOffers } from "@/features/Store/hook/useStore";
+import ScheduleCard from "@/features/Store/component/scheduleCard";
+import { useMyOffers, useSchedules } from "@/features/Store/hook/useStore";
 
-const TABS = ["active", "expired"];
+const TABS = ["active", "expired", "weekly"];
 
-// "عروضي" — active / ended offers
+// "عروضي" — active / not active offers, and the weekly schedules
 const Offers = () => {
   const { lang } = useParams();
   const [params, setParams] = useSearchParams();
   const tab = TABS.includes(params.get("tab")) ? params.get("tab") : "active";
-  const { data: allOffers = [], isLoading, isError, refetch } = useMyOffers();
+  const isWeekly = tab === "weekly";
+  const page = isWeekly ? Math.max(1, Number(params.get("page")) || 1) : 1; // weekly tab only
+  const offersQuery = useMyOffers();
+  const schedulesQuery = useSchedules(page);
+  const { data: allOffers = [], isLoading } = offersQuery;
+  const schedules = schedulesQuery.data?.schedules;
+  const meta = schedulesQuery.data?.meta;
+  const current = isWeekly ? schedulesQuery : offersQuery; // the query of the open tab
 
   // is_active: true -> النشطة, false -> المنتهية. Newest first.
   const offers = allOffers
@@ -57,19 +66,46 @@ const Offers = () => {
             value: "expired",
             label: `${i18next.t("store.offers.tab_expired")}${isLoading ? "" : ` (${endedCount})`}`,
           },
+          {
+            value: "weekly",
+            label: `${i18next.t("store.schedule.tab")}${meta ? ` (${meta.total})` : ""}`,
+          },
         ]}
       />
 
       <div className="mt-6">
-        {isLoading ? (
+        {current.isLoading ? (
           <LoadingGrid count={4} className="h-36" />
-        ) : isError ? (
-          <ErrorState onRetry={refetch} />
-        ) : offers.length === 0 ? (
+        ) : current.isError ? (
+          <ErrorState onRetry={current.refetch} />
+        ) : (isWeekly ? schedules || [] : offers).length === 0 ? (
           <EmptyState
-            title={i18next.t(`store.offers.empty_${tab}`)}
-            action={tab === "active" ? addButton : null}
+            title={i18next.t(isWeekly ? "store.schedule.empty" : `store.offers.empty_${tab}`)}
+            action={tab === "expired" ? null : addButton}
           />
+        ) : isWeekly ? (
+          <>
+            <div
+              className={`grid gap-5 md:grid-cols-2 transition-opacity ${
+                schedulesQuery.isPlaceholderData ? "opacity-60" : ""
+              }`}
+            >
+              {schedules.map((s) => (
+                <ScheduleCard key={s.id} schedule={s} page={page} />
+              ))}
+            </div>
+            <Pagination
+              page={meta.page}
+              lastPage={meta.lastPage}
+              total={meta.total}
+              summaryKey="store.schedule.page_summary"
+              disabled={schedulesQuery.isFetching}
+              onChange={(p) => {
+                setParams({ tab, page: String(p) });
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          </>
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {offers.map((offer, i) => (

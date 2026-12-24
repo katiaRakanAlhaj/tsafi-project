@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Globe, Home, LogIn, LogOut, Store, X } from "lucide-react";
 import logo from "@/assets/images/logo.svg";
 import { useLogoutAndLeave } from "@/features/Login/hook/useLogout";
-import { clearGuest } from "@/utils/auth";
+import { clearGuest, setPendingStore } from "@/utils/auth";
 import { saveLanguageOnServer } from "@/features/Login/api/language";
 import { Avatar } from "./UserMenu";
 import { useAccount } from "./useAccount";
@@ -64,6 +64,9 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
         <div className="min-w-0">
           <p className="text-xs text-[#6B7280]">{t("store.user_menu.welcome")}</p>
           <p className="font-bold text-[#1F2A37] truncate">{account.name}</p>
+          {account.isPending && (
+            <p className="text-xs text-[#B7791F]">{t("store.user_menu.under_review")}</p>
+          )}
         </div>
       </div>
 
@@ -105,7 +108,7 @@ const StoreSidebar = ({ onNavigate, onClose }) => {
               <LogIn size={20} strokeWidth={1.75} className="rtl:rotate-180" />
               {t("store.nav.login")}
             </Link>
-            <Link to={`${prefix}/SignUp`} onClick={() => { clearGuest(); onNavigate?.(); }} className={`${itemBase} text-[#374151] hover:bg-[#EEF3F2]`}>
+            <Link to={`${prefix}/SignUp`} onClick={() => { clearGuest(); setPendingStore(null); onNavigate?.(); }} className={`${itemBase} text-[#374151] hover:bg-[#EEF3F2]`}>
               <Store size={20} strokeWidth={1.75} />
               {t("store.nav.sign_up")}
             </Link>

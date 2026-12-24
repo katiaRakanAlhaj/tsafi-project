@@ -21,10 +21,10 @@ export const useGovernorates = (countryId) =>
   });
 
 // OpenStreetMap (Nominatim) — free, no key. Used only to move the map to the
-// chosen city and to suggest an address for the dropped pin.
+// chosen city.
 const NOMINATIM = "https://nominatim.openstreetmap.org";
 
-// It's a free public service and can be slow: give up after 5 s (the user just types it).
+// It's a free public service and can be slow: give up after 5 s (the user can still move the map).
 const getJson = async (url) => {
   const res = await fetch(url, {
     headers: { "Accept-Language": i18next.language || "ar" },
@@ -36,9 +36,4 @@ const getJson = async (url) => {
 export const geocodePlace = async (query) => {
   const [hit] = await getJson(`${NOMINATIM}/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
   return hit ? { lat: Number(hit.lat), lng: Number(hit.lon) } : null;
-};
-
-export const reverseGeocode = async (lat, lng) => {
-  const data = await getJson(`${NOMINATIM}/reverse?format=json&zoom=18&lat=${lat}&lon=${lng}`);
-  return data?.display_name || "";
 };

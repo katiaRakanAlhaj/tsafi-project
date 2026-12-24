@@ -146,20 +146,20 @@
     },
     "accept": {
       "title": "Hand over order",
-      "subtitle": "Ask the customer for their pickup code and enter it below.",
-      "code": "Pickup code",
-      "code_required": "Enter the pickup code",
+      "subtitle": "Check the order number, then confirm the handover.",
+      "code": "Order number",
+      "code_required": "Enter the order number",
       "submit": "Confirm handover",
       "success": "Order handed over",
-      "failed": "Couldn't confirm the order. Check the code."
+      "failed": "Couldn't confirm the order. Check the order number."
     },
     "offers": {
       "title": "My offers",
       "subtitle": "Surprise Bags you've put up for sale",
       "tab_active": "Active",
-      "tab_expired": "Ended",
+      "tab_expired": "Not Active",
       "empty_active": "You don't have any active offers.",
-      "empty_expired": "No ended offers yet.",
+      "empty_expired": "No inactive offers yet.",
       "left_one": "{{count}} left",
       "left_other": "{{count}} left"
     },
@@ -189,7 +189,9 @@
         "price_order": "Price after must be lower than price before",
         "start_time": "Choose a start time",
         "end_time": "Choose an end time",
-        "time_order": "End time must be after start time"
+        "time_order": "End time must be after start time",
+        "days": "Choose at least one day",
+        "start_future": "Start time must be in the future"
       },
       "no_subcategories": "No subcategories yet."
     },
@@ -210,7 +212,8 @@
       "summary": "Page {{page}} of {{last}} · {{total}} orders"
     },
     "user_menu": {
-      "welcome": "Welcome"
+      "welcome": "Welcome",
+      "under_review": "Under review"
     },
     "open_menu": "Open menu",
     "close_menu": "Close menu",
@@ -219,6 +222,39 @@
     },
     "guest": {
       "name": "Guest"
+    },
+    "schedule": {
+      "tab": "Weekly",
+      "type_once": "One time",
+      "type_weekly": "Every week",
+      "days": "Days of the week",
+      "days_hint": "Choose the days you sell on, then set each day's quantity and pickup hours. The price is the same for all days.",
+      "no_offer": "No offer",
+      "quantity": "Quantity",
+      "from": "From",
+      "to": "To",
+      "running": "Running",
+      "paused": "Paused",
+      "bags_one": "{{count}} bag",
+      "bags_other": "{{count}} bags",
+      "weekly_total_one": "{{count}} bag per week",
+      "weekly_total_other": "{{count}} bags per week",
+      "next": "Next offer: {{date}}",
+      "no_next": "No upcoming offer",
+      "edit": "Edit",
+      "pause": "Pause",
+      "resume": "Resume",
+      "pause_title": "Pause this weekly schedule?",
+      "pause_text": "Upcoming offers without orders will be removed. Offers that already have an order stay as they are. You can resume the schedule at any time.",
+      "cancel": "Cancel",
+      "empty": "You don't have any weekly schedules yet.",
+      "edit_title": "Edit weekly schedule",
+      "edit_hint": "The new days replace the old schedule completely. An offer that already has an order won't change.",
+      "save": "Save changes",
+      "saved": "Schedule saved",
+      "failed": "Couldn't save the schedule.",
+      "not_found": "We couldn't find this schedule.",
+      "page_summary": "Page {{page}} of {{last}} · {{total}} schedules"
     }
   },
   "notifications": {
@@ -281,8 +317,7 @@
       "image_hint": "Click or drag an image here (max 5 MB)",
       "change_image": "Change image",
       "about": "Store description",
-      "about_placeholder": "Tell customers about your store",
-      "fee_note": "Note: the packaging price is a separate amount, and 10% of profits goes to the app."
+      "about_placeholder": "Tell customers about your store"
     },
     "review": {
       "title": "Review your details",
@@ -320,9 +355,14 @@
       "image_size": "The image must be 5 MB or less",
       "token": "Your verification expired — verify your number again",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "approved": "Your store was approved! You're now logged in."
   },
   "auth": {
     "session_expired": "Your session has ended. Please log in again."
+  },
+  "business": {
+    "prev_step": "Previous step",
+    "next_step": "Next step"
   }
 }

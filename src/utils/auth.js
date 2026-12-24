@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 // Helpers around the token/user saved after login.
 // Every change fires AUTH_EVENT, so the navbar, the bell, the dashboard…
@@ -29,6 +29,7 @@ export const setAuth = ({ token, user }) => {
   try {
     if (token) localStorage.setItem("token", token);
     localStorage.removeItem(GUEST_KEY); // a real login ends guest mode
+    localStorage.removeItem(PENDING_KEY);
     if (user) localStorage.setItem("user", JSON.stringify(user));
   } catch {
     /* ignore */
@@ -51,9 +52,42 @@ export const clearAuth = () => {
 // Terms, language and home page (store pages need a token).
 const GUEST_KEY = "guest";
 
+// ---------- Store waiting for the admin's approval (just signed up) ----------
+// { name, image } — it has no token yet, so it can open the same pages as a guest,
+// but "Welcome" shows the store's name and image.
+const PENDING_KEY = "pending_store";
+
+const readPending = () => {
+  try {
+    return getToken() ? null : localStorage.getItem(PENDING_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const parsePending = (raw) => {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const getPendingStore = () => parsePending(readPending());
+
+export const setPendingStore = (store) => {
+  try {
+    if (store) localStorage.setItem(PENDING_KEY, JSON.stringify(store));
+    else localStorage.removeItem(PENDING_KEY);
+  } catch {
+    /* ignore */
+  }
+  notify();
+};
+
 export const isGuest = () => {
   try {
-    return !getToken() && localStorage.getItem(GUEST_KEY) === "1";
+    return !getToken() && (localStorage.getItem(GUEST_KEY) === "1" || !!readPending());
   } catch {
     return false;
   }
@@ -90,8 +124,14 @@ const subscribe = (callback) => {
 /** true while a user is logged in; components using it update on login/logout */
 export const useIsLoggedIn = () => useSyncExternalStore(subscribe, () => !!getToken());
 
-/** true while browsing as a guest (no token) */
+/** true while browsing without a token: a guest, or a store waiting for approval */
 export const useIsGuest = () => useSyncExternalStore(subscribe, isGuest);
+
+/** { name, image } of the store waiting for approval, or null */
+export const usePendingStore = () => {
+  const raw = useSyncExternalStore(subscribe, readPending);
+  return useMemo(() => parsePending(raw), [raw]);
+};
 
 // "jalal qaism" -> "JQ"
 export const getInitials = (name = "") =>

@@ -15,8 +15,9 @@ const schema = () =>
     code: z.string().trim().min(1, i18next.t("store.accept.code_required")),
   });
 
-// Ask for the customer's pickup code, then POST /orders/acceptOrder
-const AcceptOrderDialog = ({ orderId, open, onClose }) => {
+// Opens with the order number already filled in (`code` from the order response,
+// e.g. "ORD-6B1E5F04C8E03"), then POST /orders/acceptOrder { id_order, code }
+const AcceptOrderDialog = ({ orderId, orderCode, open, onClose }) => {
   const dialogRef = useRef(null);
   const {
     register,
@@ -38,12 +39,12 @@ const AcceptOrderDialog = ({ orderId, open, onClose }) => {
     const d = dialogRef.current;
     if (!d) return;
     if (open && !d.open) {
-      reset({ code: "" });
+      reset({ code: String(orderCode ?? "") });
       d.showModal();
     } else if (!open && d.open) {
       d.close();
     }
-  }, [open, reset]);
+  }, [open, orderCode, reset]);
 
   return (
     <dialog
@@ -74,17 +75,17 @@ const AcceptOrderDialog = ({ orderId, open, onClose }) => {
         </div>
 
         <FormField
-          id="pickup-code"
+          id="order-number"
           label={i18next.t("store.accept.code")}
           error={errors.code?.message}
           className="mt-5"
         >
           <input
-            id="pickup-code"
+            id="order-number"
             dir="ltr"
             autoComplete="off"
             autoFocus
-            className={`${inputClasses} text-center text-lg font-bold tracking-[0.3em] ${
+            className={`${inputClasses} text-center text-lg font-bold tracking-wide ${
               errors.code ? "ring-1 ring-red-500" : ""
             }`}
             {...register("code")}

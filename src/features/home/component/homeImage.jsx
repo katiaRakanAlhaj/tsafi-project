@@ -1,9 +1,11 @@
+import { Link, useParams } from "react-router-dom";
 import i18next from "i18next";
 import { handleDownloadClick } from "@/utils/openStore";
 import { useFetchFooter } from "../../../component/wrapper/hook/useFetchFooter";
 // TODO: fix this path to where your useFetchFooter hook file is
 
 const HomeImage = ({ homePageData }) => {
+  const { lang } = useParams();
   const { data: settings } = useFetchFooter();
   const links = settings?.data?.links;
 
@@ -20,7 +22,7 @@ const HomeImage = ({ homePageData }) => {
   const imageSrc = hero?.image?.original; // fallback to local image
 
   const buttonClasses =
-    "lg:w-[17rem] md:w-[14rem] lg:h-[3.3rem] md:h-[3rem] font-bold text-[#000000] cursor-pointer rounded-full bg-[#F5F5F5] max-md:w-full max-md:h-[3.5rem] md:text-[1rem] text-sm";
+    "lg:w-[15rem] md:w-[14rem] lg:h-[3.3rem] md:h-[3rem] font-bold text-[#000000] cursor-pointer rounded-full bg-[#F5F5F5] max-md:w-full max-md:h-[3.5rem] md:text-[1rem] text-sm";
 
   const renderButtons = () => (
     <>
@@ -33,12 +35,13 @@ const HomeImage = ({ homePageData }) => {
       >
         <p>{i18next.t("download_app")}</p>
       </button>
-      {/* <button
+      <Link
+        to={`/${lang || "ar"}/SignUp`}
         style={{ boxShadow: "0px 4px 6px -4px #0000001A" }}
-        className={buttonClasses}
+        className={`${buttonClasses} flex items-center justify-center`}
       >
-        <p>{i18next.t("sign_up")}</p>
-      </button> */}
+        {i18next.t("sign_up")}
+      </Link>
     </>
   );
 

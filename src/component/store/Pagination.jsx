@@ -14,7 +14,14 @@ const pageList = (page, last) => {
 };
 
 // Numbered pagination using the API's meta (current_page / last_page)
-const Pagination = ({ page, lastPage, total, onChange, disabled }) => {
+const Pagination = ({
+  page,
+  lastPage,
+  total,
+  onChange,
+  disabled,
+  summaryKey = "store.pagination.summary", // "Page 1 of 3 · 25 orders"
+}) => {
   if (!lastPage || lastPage <= 1) return null;
 
   const btn =
@@ -72,7 +79,7 @@ const Pagination = ({ page, lastPage, total, onChange, disabled }) => {
 
       {total > 0 && (
         <p className="text-xs text-[#6B7280]">
-          {i18next.t("store.pagination.summary", { page, last: lastPage, total })}
+          {i18next.t(summaryKey, { page, last: lastPage, total })}
         </p>
       )}
     </nav>

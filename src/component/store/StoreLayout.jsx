@@ -41,7 +41,9 @@ const StoreLayout = () => {
   }
   // Guest: only the pages that don't need a token (Privacy / Terms)
   if (guest && !GUEST_PAGES.test(pathname)) {
-    return <Navigate to={`/${lang || "ar"}/Store/Privacy`} replace />;
+    // A store waiting for approval comes here from its notification -> log in
+    const target = account.isPending ? "Login" : "Store/Privacy";
+    return <Navigate to={`/${lang || "ar"}/${target}`} replace />;
   }
 
   const closeDrawer = () => setDrawerOpen(false);

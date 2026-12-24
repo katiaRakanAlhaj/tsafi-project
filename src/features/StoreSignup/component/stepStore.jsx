@@ -4,6 +4,7 @@ import i18next from "i18next";
 import { ChevronDown, ImagePlus, Info, Pencil } from "lucide-react";
 import PrimaryButton from "@/component/ux/primaryButton";
 import { useCategories } from "@/features/Store/hook/useStore";
+import { useLegalContent } from "@/features/Legal/hook/useLegalContent";
 import { Field, StepHeader } from "./ui";
 import { fieldClass } from "./fieldClass";
 import { previewUrl } from "./fileUrl";
@@ -64,6 +65,8 @@ const ImagePicker = ({ value, onChange, hasError }) => {
 
 // Step 3 of 4 — "تفاصيل المتجر"
 const StepStore = ({ onNext, onBack }) => {
+  // Commission note: `commission` from GET /v2/legal-content (edited by the admin)
+  const commission = useLegalContent().data?.commission?.trim();
   const { register, control, formState: { errors } } = useFormContext();
   const categories = useCategories(); // GET /v2/categories (main categories)
 
@@ -118,10 +121,12 @@ const StepStore = ({ onNext, onBack }) => {
         />
       </Field>
 
-      <p className="flex gap-3 items-start rounded-2xl bg-[#E4EEED] text-[#4B5563] text-sm leading-relaxed px-4 py-3.5">
-        <Info size={18} className="shrink-0 mt-0.5 text-primary" />
-        {t("store.fee_note")}
-      </p>
+      {commission && (
+        <p className="flex gap-3 items-start rounded-2xl bg-[#E4EEED] text-[#4B5563] text-sm leading-relaxed px-4 py-3.5">
+          <Info size={18} className="shrink-0 mt-0.5 text-primary" />
+          <span className="whitespace-pre-line">{commission}</span>
+        </p>
+      )}
 
       <PrimaryButton type="submit" className="w-full mt-3 !h-14 !rounded-2xl">
         {i18next.t("signUp.next")}

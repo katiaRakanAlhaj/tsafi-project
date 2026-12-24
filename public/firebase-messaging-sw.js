@@ -29,6 +29,11 @@ self.addEventListener("notificationclick", (event) => {
         const url = new URL(pathFor(lang), self.location.origin).href;
         try {
           await tab.focus();
+          if (!orderId) {
+            // e.g. "your store was approved": the page handles it without a reload
+            tab.postMessage({ type: "tsafi:notification-click" });
+            return;
+          }
           // navigate() only works on tabs this worker controls; fall back to a new tab
           await tab.navigate(url);
           return;

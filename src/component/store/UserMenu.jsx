@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronDown, LogIn, LogOut, Store } from "lucide-react";
 import i18next from "i18next";
-import { clearGuest, getInitials, useIsGuest } from "@/utils/auth";
+import { clearGuest, getInitials, setPendingStore, useIsGuest } from "@/utils/auth";
 import { useAccount } from "./useAccount";
 import { useLogoutAndLeave } from "@/features/Login/hook/useLogout";
 import { DASHBOARD_LINK, GUEST_DASHBOARD_LINK } from "./storeLinks";
@@ -59,7 +59,7 @@ export const UserMenuItems = ({ onNavigate, itemClass }) => {
             </span>
             {i18next.t("store.nav.login")}
           </Link>
-          <Link to={`${prefix}/SignUp`} onClick={() => { clearGuest(); onNavigate?.(); }} className={itemClass}>
+          <Link to={`${prefix}/SignUp`} onClick={() => { clearGuest(); setPendingStore(null); onNavigate?.(); }} className={itemClass}>
             <span className="size-9 rounded-full bg-[#F3F4F6] text-[#374151] flex items-center justify-center shrink-0">
               <Store size={17} />
             </span>
@@ -91,7 +91,7 @@ export const UserMenuItems = ({ onNavigate, itemClass }) => {
 const UserMenu = () => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const { name, image, mobile } = useAccount(); // store name + image
+  const { name, image, mobile, isPending } = useAccount(); // store name + image
 
   useEffect(() => {
     const onDown = (e) => {
@@ -135,6 +135,7 @@ const UserMenu = () => {
             <Avatar name={name} image={image} className="size-12 text-base" />
             <div className="min-w-0">
               <p className="font-bold text-[#1F2A37] truncate" dir="auto">{name}</p>
+              {isPending && <p className="text-xs text-[#B7791F]">{t("under_review")}</p>}
               {mobile && mobile !== name && (
                 <p dir="ltr" className="text-xs text-[#6B7280] text-start">
                   +{String(mobile).replace(/^\+/, "")}

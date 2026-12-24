@@ -61,6 +61,9 @@ export const formatTimeAgo = (value) => {
   return rtf.format(0, "minute");
 };
 
-// <input type="datetime-local"> value -> "YYYY-MM-DD HH:mm:00" (API format)
+// <input type="datetime-local"> value -> "YYYY-MM-DD HH:mm" (/v3/meals/add)
+export const toApiMinute = (value) => (value ? value.replace("T", " ").slice(0, 16) : "");
+
+// <input type="datetime-local"> value -> "YYYY-MM-DD HH:mm:00" (/meals/repost-offer)
 export const toApiDateTime = (value) =>
   value ? `${value.replace("T", " ")}:00`.slice(0, 19) : "";

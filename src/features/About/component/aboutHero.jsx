@@ -1,8 +1,10 @@
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { scrollToDownload } from "@/utils/scrollToDownload";
 
 const AboutHero = ({ aboutPageData }) => {
   const { i18n, t } = useTranslation();
+  const { lang } = useParams();
   const isRTL = i18n.language?.startsWith("ar");
   const isEn = i18n.language?.startsWith("en");
 
@@ -19,6 +21,9 @@ const AboutHero = ({ aboutPageData }) => {
   const imageSrc = hero?.image?.original;
 
   if (!hero) return null;
+
+  const buttonClasses =
+    "w-full md:w-[14rem] lg:w-[17rem] lg:h-[3.3rem] md:h-[3rem] h-[3.3rem] flex items-center justify-center text-lg font-[600] text-black cursor-pointer rounded-full bg-[#F5F5F5]";
 
   return (
     <div
@@ -61,12 +66,16 @@ const AboutHero = ({ aboutPageData }) => {
             </div>
           )}
 
-          <button
-            onClick={scrollToDownload}
-            className={`w-full md:w-[14rem] lg:w-[17rem] lg:h-[3.3rem] md:h-[3rem] h-[3.3rem] text-lg font-[600] text-black cursor-pointer rounded-full bg-[#F5F5F5] ${isEn ? "mt-[1.5rem]" : "lg:mt-[2.5rem] mt-[1.5rem]"}`}
+          <div
+            className={`w-full flex flex-wrap gap-4 ${isEn ? "mt-[1.5rem]" : "lg:mt-[2.5rem] mt-[1.5rem]"}`}
           >
-            {t("download_app")}
-          </button>
+            <button type="button" onClick={scrollToDownload} className={buttonClasses}>
+              {t("download_app")}
+            </button>
+            <Link to={`/${lang || "ar"}/SignUp`} className={buttonClasses}>
+              {t("sign_up")}
+            </Link>
+          </div>
         </div>
 
         {/* Image column: left side in RTL, right side in LTR */}

@@ -6,7 +6,7 @@ import PrimaryButton from "@/component/ux/primaryButton";
 import { Field, StepHeader } from "./ui";
 import { fieldClass } from "./fieldClass";
 import LocationMap from "./locationMap";
-import { geocodePlace, reverseGeocode, useCountries, useGovernorates } from "../hook/useSignupData";
+import { geocodePlace, useCountries, useGovernorates } from "../hook/useSignupData";
 
 const t = (key) => i18next.t(`storeSignup.${key}`);
 
@@ -48,17 +48,10 @@ const StepLocation = ({ onNext, onBack }) => {
     }
   };
 
-  // Pin dropped -> save it, and suggest the address if it's still empty
-  const onPick = async (pickedLat, pickedLng) => {
+  // Pin dropped -> save only the position; the user types the address
+  const onPick = (pickedLat, pickedLng) => {
     setValue("lat", pickedLat, { shouldValidate: true });
     setValue("lng", pickedLng, { shouldValidate: true });
-    if (getValues("address")) return;
-    try {
-      const address = await reverseGeocode(pickedLat, pickedLng);
-      if (address && !getValues("address")) setValue("address", address, { shouldValidate: true });
-    } catch {
-      /* the user types it */
-    }
   };
 
   return (

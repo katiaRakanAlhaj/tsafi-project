@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import Wrapper from "./component/wrapper/wrapper";
 import Home from "./pages/Home";
 import About from "./pages/About";
+import Business from "./pages/Business";
 import PageNotFound from "./component/PageNotFound";
 import SignUp from "./pages/SignUp";
 import Login from "./pages/Login";
@@ -19,6 +20,7 @@ import OrderDetails from "./pages/store/OrderDetails";
 import Offers from "./pages/store/Offers";
 import AddOffer from "./pages/store/AddOffer";
 import RepostOffer from "./pages/store/RepostOffer";
+import EditSchedule from "./pages/store/EditSchedule";
 import Legal from "./pages/store/Legal";
 import NotificationListener from "./component/notifications/NotificationListener";
 const SUPPORTED_LANGS = ["en", "ar"];
@@ -102,6 +104,7 @@ export const router = createBrowserRouter([
           { path: "Offers", element: <Offers /> },
           { path: "Offers/New", element: <AddOffer /> },
           { path: "Offers/:id/Repost", element: <RepostOffer /> },
+          { path: "Offers/Schedules/:id/Edit", element: <EditSchedule /> },
           { path: "Privacy", element: <Legal key="privacy" field="privacy_policy" titleKey="store.nav.privacy" /> },
           { path: "Terms", element: <Legal key="terms" field="terms" titleKey="store.nav.terms" /> },
         ],
@@ -111,6 +114,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Home /> },
           { path: "About", element: <About /> },
+          { path: "Business", element: <Business /> },
           { path: "SignUp", element: <SignUp /> },
           { path: "Login", element: <Login /> },
           { path: "ForgotPassword", element: <ForgotPassword /> },

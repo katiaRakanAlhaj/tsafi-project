@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import i18next from "i18next";
 import signUpImage from "@/assets/images/signUpImage.jpg";
+import ScrollToTop from "@/component/ScrollToTop/ScrollToTop";
 import { getErrorMessage } from "@/api/unwrap";
 import { getFcmToken } from "@/lib/firebase";
 
@@ -17,6 +18,7 @@ import StepAccount from "@/features/StoreSignup/component/stepAccount";
 import StepLocation from "@/features/StoreSignup/component/stepLocation";
 import StepStore from "@/features/StoreSignup/component/stepStore";
 import StepReview from "@/features/StoreSignup/component/stepReview";
+import { startWaitingForApproval } from "@/features/StoreSignup/approval";
 import PendingReview from "@/features/StoreSignup/component/pendingReview";
 
 const t = (key) => i18next.t(`storeSignup.${key}`);
@@ -106,7 +108,11 @@ const SignUp = () => {
   // ---------- 6) submit ----------
   const register = useMutation({
     mutationFn: registerStore,
-    onSuccess: () => setStep("done"),
+    onSuccess: () => {
+      setStep("done");
+      // "Welcome, <store>" right away + automatic login once the admin approves
+      startWaitingForApproval(methods.getValues());
+    },
     onError: (error) => {
       const errors = error?.response?.data?.errors || {};
       const fields = Object.keys(errors);
@@ -184,6 +190,7 @@ const SignUp = () => {
 
   return (
     <div className="grid lg:grid-cols-12 grid-cols-1 content-start lg:min-h-screen">
+      <ScrollToTop />
       <div className="lg:col-span-5 col-span-1">
         <img
           className="w-full h-40 sm:h-56 lg:h-screen lg:sticky lg:top-0 object-cover"

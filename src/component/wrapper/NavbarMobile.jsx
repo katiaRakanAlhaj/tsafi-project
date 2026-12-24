@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { handleDownloadClick } from "@/utils/openStore";
@@ -10,7 +10,8 @@ import { useAccount } from "@/component/store/useAccount";
 import NotificationBell from "@/component/notifications/NotificationBell";
 
 const navLinks = [
-  { key: "Home", path: "/" },
+  { key: "Home", path: "" },
+  { key: "Business", path: "Business" },
   { key: "About", path: "About" },
   { key: "sign_up", path: "SignUp" },
   { key: "login", path: "Login" },
@@ -65,25 +66,26 @@ const NavbarMobile = ({ links }) => {
   return (
     <div className="relative z-10 w-full lg:hidden">
       <div className="w-full bg-primary">
-        <div className="flex justify-between items-center h-[5rem] px-4 w-full">
+        <div className="flex justify-between items-center gap-3 h-[5rem] px-4 w-full">
           {/* Logo */}
-          <Link to={`/${isAr ? "ar" : "en"}`} className="flex items-center">
+          <Link to={`/${isAr ? "ar" : "en"}`} className="flex items-center min-w-0">
+            {/* On small phones the logo gets smaller, not the buttons */}
             <img
-              className="h-[2.5rem] w-auto object-contain"
+              className="h-[2.5rem] w-auto min-w-0 object-contain object-left"
               src={logo}
               alt="TSAFI Logo"
             />
           </Link>
 
           {/* Right side: Language + Hamburger */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             {isLoggedIn && <NotificationBell />}
             {hasAccountMenu && (
               <button
                 type="button"
                 onClick={() => setIsOpen(true)}
                 aria-label={account.name || "Account"}
-                className="cursor-pointer"
+                className="cursor-pointer shrink-0"
               >
                 <Avatar name={account.name} image={account.image} className="size-9 text-sm ring-2 ring-white/30" />
               </button>
@@ -152,6 +154,9 @@ const NavbarMobile = ({ links }) => {
                   <div className="min-w-0">
                     <p className="text-xs text-[#6B7280]">{t("store.user_menu.welcome")}</p>
                     <p className="font-bold text-[#1F2A37] truncate">{account.name}</p>
+                    {account.isPending && (
+                      <p className="text-xs text-[#B7791F]">{t("store.user_menu.under_review")}</p>
+                    )}
                   </div>
                 </div>
                 <div className="p-2 flex flex-col">
@@ -164,14 +169,17 @@ const NavbarMobile = ({ links }) => {
             )}
             <nav className="flex flex-col gap-3 text-white text-[1.1rem] mt-2">
               {menuLinks.map((link) => (
-                <Link
+                <NavLink
                   key={link.key}
                   to={link.path}
+                  end
                   onClick={() => setIsOpen(false)}
-                  className="hover:text-white/80 transition-colors py-2"
+                  className={({ isActive }) =>
+                    `hover:text-white/80 transition-colors py-2 ${isActive ? "font-bold" : ""}`
+                  }
                 >
                   {t(`menu.${link.key}`)}
-                </Link>
+                </NavLink>
               ))}
             </nav>
 

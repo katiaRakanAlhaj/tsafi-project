@@ -14,13 +14,18 @@ import {
   fetchMyOffers,
   fetchOrder,
   fetchOrders,
+  fetchSchedule,
+  fetchSchedules,
   fetchStore,
   repostOffer,
+  toggleSchedule,
+  updateSchedule,
 } from "../api/storeApi";
 import {
   normalizeCategories,
   normalizeOffer,
   normalizeOrder,
+  normalizeSchedule,
 } from "../api/normalize";
 
 // One page of orders + the pagination info from `meta`
@@ -83,18 +88,6 @@ export const useCategories = (parentId, { enabled = true } = {}) =>
     enabled,
   });
 
-export const useAddOffer = (options = {}) => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: addOffer,
-    ...options,
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: ["store-offers"] });
-      options.onSuccess?.(...args);
-    },
-  });
-};
-
 export const useRepostOffer = (options = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -106,6 +99,54 @@ export const useRepostOffer = (options = {}) => {
     },
   });
 };
+
+// ---------- Weekly schedules ----------
+
+// One page of schedules + the pagination info from `meta`
+export const useSchedules = (page = 1) =>
+  useQuery({
+    queryKey: ["store-schedules", "list", page],
+    queryFn: () => fetchSchedules(page),
+    select: (body) => ({
+      schedules: toList(body).map(normalizeSchedule),
+      meta: {
+        page: Number(body?.meta?.current_page) || page,
+        lastPage: Number(body?.meta?.last_page) || 1,
+        total: Number(body?.meta?.total) || 0,
+      },
+    }),
+    placeholderData: keepPreviousData,
+    retry: 1,
+  });
+
+// One schedule, for the edit page (null -> not found)
+export const useSchedule = (id) =>
+  useQuery({
+    queryKey: ["store-schedules", "one", id],
+    queryFn: () => fetchSchedule(id),
+    select: (item) => (item ? normalizeSchedule(item) : null),
+    enabled: !!id,
+    gcTime: 0, // always load fresh values, so the form never opens with old ones
+    retry: 1,
+  });
+
+// Add / edit / pause change the offers and the schedules -> refresh both lists
+const useScheduleMutation = (mutationFn, options) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    ...options,
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({ queryKey: ["store-schedules"] });
+      queryClient.invalidateQueries({ queryKey: ["store-offers"] });
+      options.onSuccess?.(...args);
+    },
+  });
+};
+
+export const useAddOffer = (options = {}) => useScheduleMutation(addOffer, options); // one time or weekly
+export const useUpdateSchedule = (options = {}) => useScheduleMutation(updateSchedule, options);
+export const useToggleSchedule = (options = {}) => useScheduleMutation(toggleSchedule, options);
 
 // ---------- The store's categories (nothing hard-coded) ----------
 //

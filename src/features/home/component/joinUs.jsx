@@ -1,8 +1,10 @@
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { handleDownloadClick } from "@/utils/openStore";
 
 const JoinUs = ({ homePageData }) => {
   const { t } = useTranslation();
+  const { lang } = useParams();
 
   // Works whether the parent passes the full response, `data`, or the `sections` array
   const sections =
@@ -34,9 +36,9 @@ const JoinUs = ({ homePageData }) => {
         >
           {t("download_app")}
         </button>
-        <button type="button" className={buttonClasses}>
+        <Link to={`/${lang || "ar"}/SignUp`} className={buttonClasses}>
           {t("sign_up")}
-        </button>
+        </Link>
       </div>
     </div>
   );

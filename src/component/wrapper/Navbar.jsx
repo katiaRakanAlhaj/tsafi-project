@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import logo from "@/assets/images/logo.svg";
 import { scrollToDownload } from "@/utils/scrollToDownload";
@@ -10,6 +10,7 @@ import NotificationBell from "@/component/notifications/NotificationBell";
 
 const navLinks = [
   { key: "Home", path: "" },
+  { key: "Business", path: "Business" },
   { key: "About", path: "About" },
   { key: "sign_up", path: "SignUp" },
   { key: "login", path: "Login" },
@@ -74,17 +75,25 @@ const Navbar = () => {
           {/* Links + download + language */}
           <div className="flex items-center gap-6">
             <nav
-              className={`hidden lg:flex items-center gap-5 text-white ${i18n.language === "ar" ? "text-[1.3rem]" : "text-[1.2rem]"}`}
+              className={`hidden lg:flex items-center gap-5 text-white ${i18n.language === "ar" ? "text-[1.1rem]" : "text-[1.1rem]"}`}
             >
               {links.map((link, index) => (
                 <div key={link.key} className="flex items-center gap-4">
-                  <Link
+                  {/* Current page in bold. The hidden bold copy (after:) keeps the width
+                      the same, so the other items don't move */}
+                  <NavLink
                     to={link.path}
+                    end
                     dir={isAr ? "rtl" : "ltr"}
-                    className="hover:text-white/80 transition-colors whitespace-nowrap"
+                    data-label={t(`menu.${link.key}`)}
+                    className={({ isActive }) =>
+                      `flex flex-col items-center hover:text-white/80 transition-colors whitespace-nowrap after:content-[attr(data-label)] after:font-bold after:h-0 after:overflow-hidden after:invisible ${
+                        isActive ? "font-bold" : ""
+                      }`
+                    }
                   >
                     {t(`menu.${link.key}`)}
-                  </Link>
+                  </NavLink>
 
                   {index !== links.length - 1 && (
                     <span className="text-white/40">|</span>
@@ -97,7 +106,7 @@ const Navbar = () => {
               onClick={scrollToDownload}
               type="button"
               dir={isAr ? "rtl" : "ltr"}
-              className="bg-white text-primary font-bold w-[11rem] py-[1rem] rounded-xl hover:bg-gray-100 transition-colors whitespace-nowrap text-[1rem] cursor-pointer"
+              className="bg-white text-primary font-bold w-[10rem] py-[0.8rem] rounded-xl hover:bg-gray-100 transition-colors whitespace-nowrap text-[1rem] cursor-pointer"
             >
               {t("download_app")}
             </button>

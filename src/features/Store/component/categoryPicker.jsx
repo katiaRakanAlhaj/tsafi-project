@@ -89,7 +89,7 @@ const MainCategories = ({ value, onChange }) => {
   return <Circles items={data} value={value} onChange={onChange} />;
 };
 
-// `value` / `onChange` hold the SUBcategory id, which /v2/meals/add requires.
+// `value` / `onChange` hold the SUBcategory id, which /v3/meals/add requires.
 // The options come from the store's current category (see useStoreCategories);
 // if it can't be found, the store chooses a main category first.
 const CategoryPicker = ({ value, onChange, error }) => {

@@ -233,6 +233,7 @@ const OrderDetails = () => {
 
       <AcceptOrderDialog
         orderId={order.id}
+        orderCode={order.code}
         open={acceptOpen}
         onClose={() => {
           setAcceptOpen(false);

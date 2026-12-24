@@ -1,24 +1,30 @@
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import i18next from "i18next";
 import { X } from "lucide-react";
 import { getErrorMessage } from "@/api/unwrap";
+import { SegmentedTabs } from "@/component/store/ui";
 import OfferForm from "@/features/Store/component/offerForm";
 import { useAddOffer } from "@/features/Store/hook/useStore";
-import { toApiDateTime } from "@/utils/format";
+import { toApiSchedule } from "@/features/Store/schedule";
+import { toApiMinute } from "@/utils/format";
 
 const t = (key) => i18next.t(`store.add.${key}`);
 
-// "إضافة عرض" — POST /v2/meals/add
+// "إضافة عرض" — POST /v3/meals/add, one time or every week
 const AddOffer = () => {
   const navigate = useNavigate();
   const { lang } = useParams();
   const offersPath = `/${lang || "ar"}/Store/Offers`;
 
+  const [weekly, setWeekly] = useState(false);
+
   const { mutate, isPending } = useAddOffer({
     onSuccess: (res) => {
       toast.success(res?.message || t("success"));
-      navigate(offersPath);
+      // `schedule` is null for a one-time offer
+      navigate(res?.schedule ? `${offersPath}?tab=weekly` : offersPath);
     },
     onError: (error) => toast.error(getErrorMessage(error, t("failed"))),
   });
@@ -27,14 +33,20 @@ const AddOffer = () => {
     const body = {
       category_id: v.category_id,
       description: v.description,
-      quantity: v.quantity,
       price_before: v.price_before,
       price_after: v.price_after,
-      start_time: toApiDateTime(v.start_time),
-      end_time: toApiDateTime(v.end_time),
     };
     if (v.notes) body.notes = v.notes;
-    mutate(body);
+    if (weekly) {
+      mutate({ ...body, schedule: toApiSchedule(v.days) });
+      return;
+    }
+    mutate({
+      ...body,
+      quantity: v.quantity,
+      start_time: toApiMinute(v.start_time),
+      end_time: toApiMinute(v.end_time),
+    });
   };
 
   return (
@@ -53,7 +65,24 @@ const AddOffer = () => {
         </Link>
       </div>
 
-      <OfferForm withCategory submitLabel={t("submit")} isPending={isPending} onSubmit={onSubmit} />
+      <div className="mb-5">
+        <SegmentedTabs
+          value={weekly ? "weekly" : "once"}
+          onChange={(v) => setWeekly(v === "weekly")}
+          tabs={[
+            { value: "once", label: i18next.t("store.schedule.type_once") },
+            { value: "weekly", label: i18next.t("store.schedule.type_weekly") },
+          ]}
+        />
+      </div>
+
+      <OfferForm
+        withCategory
+        weekly={weekly}
+        submitLabel={t("submit")}
+        isPending={isPending}
+        onSubmit={onSubmit}
+      />
     </div>
   );
 };

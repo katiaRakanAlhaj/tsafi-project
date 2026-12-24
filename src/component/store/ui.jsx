@@ -6,7 +6,7 @@ import i18next from "i18next";
 export const SegmentedTabs = ({ tabs, value, onChange }) => (
   <div
     role="tablist"
-    className="bg-white rounded-2xl p-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] grid w-full max-w-md"
+    className="bg-white rounded-2xl p-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] grid w-full max-w-lg"
     style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
   >
     {tabs.map((tab) => {
@@ -18,7 +18,9 @@ export const SegmentedTabs = ({ tabs, value, onChange }) => (
           role="tab"
           aria-selected={active}
           onClick={() => onChange(tab.value)}
-          className={`h-11 rounded-xl text-sm md:text-[0.95rem] font-semibold transition-colors cursor-pointer ${
+          className={`h-11 rounded-xl px-1 ${
+            tabs.length > 2 ? "text-xs sm:text-sm" : "text-sm"
+          } md:text-[0.95rem] font-semibold transition-colors cursor-pointer ${
             active ? "bg-primary text-white shadow-sm" : "text-[#6B7280] hover:text-primary"
           }`}
         >

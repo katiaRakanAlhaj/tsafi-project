@@ -4,7 +4,9 @@ import i18next from "i18next";
 import PrimaryButton from "@/component/ux/primaryButton";
 import { Spinner } from "@/component/ux/formField";
 import CategoryPicker from "./categoryPicker";
-import { offerSchema, repostSchema } from "../schema/offerSchema";
+import WeekDaysField from "./weekDaysField";
+import { offerSchema, repostSchema, weeklySchema } from "../schema/offerSchema";
+import { toFormDays } from "../schedule";
 
 const t = (key) => i18next.t(`store.add.${key}`);
 
@@ -33,18 +35,32 @@ const EMPTY = {
   notes: "",
   start_time: "",
   end_time: "",
+  days: toFormDays(), // weekly only
 };
 
-// Shared form for "إضافة عرض" and "تجديد وإعادة نشر العرض".
+// Shared form for "إضافة عرض", "تجديد وإعادة نشر العرض" and "تعديل الجدول الأسبوعي".
 // withCategory: show the category picker (add only).
-const OfferForm = ({ withCategory = false, defaultValues, submitLabel, isPending, onSubmit }) => {
+// weekly: days of the week instead of one quantity + start / end time.
+const OfferForm = ({
+  withCategory = false,
+  withDescription = true,
+  weekly = false,
+  defaultValues,
+  submitLabel,
+  isPending,
+  onSubmit,
+}) => {
+  const schema = () => {
+    if (weekly) return weeklySchema({ withCategory, withDescription });
+    return withCategory ? offerSchema() : repostSchema();
+  };
   const {
     register,
     control,
     handleSubmit,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(withCategory ? offerSchema() : repostSchema()),
+    resolver: zodResolver(schema()),
     defaultValues: { ...EMPTY, ...defaultValues },
   });
 
@@ -74,15 +90,17 @@ const OfferForm = ({ withCategory = false, defaultValues, submitLabel, isPending
         </div>
       )}
 
-      <Field id="description" label={t("description")} required error={errors.description?.message}>
-        <textarea
-          id="description"
-          rows={4}
-          placeholder={t("description")}
-          className={`${fieldClass(!!errors.description)} h-auto py-3 resize-none`}
-          {...register("description")}
-        />
-      </Field>
+      {withDescription && (
+        <Field id="description" label={t("description")} required error={errors.description?.message}>
+          <textarea
+            id="description"
+            rows={4}
+            placeholder={t("description")}
+            className={`${fieldClass(!!errors.description)} h-auto py-3 resize-none`}
+            {...register("description")}
+          />
+        </Field>
+      )}
 
       <div className="grid sm:grid-cols-2 gap-5">
         <Field id="price_before" label={t("price_before")} required error={errors.price_before?.message}>
@@ -110,18 +128,20 @@ const OfferForm = ({ withCategory = false, defaultValues, submitLabel, isPending
           />
         </Field>
 
-        <Field id="quantity" label={t("quantity")} required error={errors.quantity?.message}>
-          <input
-            id="quantity"
-            type="number"
-            inputMode="numeric"
-            min="1"
-            step="1"
-            placeholder="10"
-            className={fieldClass(!!errors.quantity)}
-            {...register("quantity")}
-          />
-        </Field>
+        {!weekly && (
+          <Field id="quantity" label={t("quantity")} required error={errors.quantity?.message}>
+            <input
+              id="quantity"
+              type="number"
+              inputMode="numeric"
+              min="1"
+              step="1"
+              placeholder="10"
+              className={fieldClass(!!errors.quantity)}
+              {...register("quantity")}
+            />
+          </Field>
+        )}
         <Field id="notes" label={t("notes")} error={errors.notes?.message}>
           <input
             id="notes"
@@ -131,23 +151,47 @@ const OfferForm = ({ withCategory = false, defaultValues, submitLabel, isPending
           />
         </Field>
 
-        <Field id="start_time" label={t("start_time")} required error={errors.start_time?.message}>
-          <input
-            id="start_time"
-            type="datetime-local"
-            className={fieldClass(!!errors.start_time)}
-            {...register("start_time")}
-          />
-        </Field>
-        <Field id="end_time" label={t("end_time")} required error={errors.end_time?.message}>
-          <input
-            id="end_time"
-            type="datetime-local"
-            className={fieldClass(!!errors.end_time)}
-            {...register("end_time")}
-          />
-        </Field>
+        {!weekly && (
+          <>
+            <Field id="start_time" label={t("start_time")} required error={errors.start_time?.message}>
+              <input
+                id="start_time"
+                type="datetime-local"
+                className={fieldClass(!!errors.start_time)}
+                {...register("start_time")}
+              />
+            </Field>
+            <Field id="end_time" label={t("end_time")} required error={errors.end_time?.message}>
+              <input
+                id="end_time"
+                type="datetime-local"
+                className={fieldClass(!!errors.end_time)}
+                {...register("end_time")}
+              />
+            </Field>
+          </>
+        )}
       </div>
+
+      {weekly && (
+        <div>
+          <p className="text-sm font-semibold text-[#374151]">
+            {i18next.t("store.schedule.days")}
+            <span className="text-[#d22e2e]"> *</span>
+          </p>
+          <p className="text-xs text-[#6B7280] mt-1 mb-3">{i18next.t("store.schedule.days_hint")}</p>
+          <Controller
+            name="days"
+            control={control}
+            render={({ field }) => (
+              <WeekDaysField value={field.value} onChange={field.onChange} errors={errors.days} />
+            )}
+          />
+          {(errors.days?.message || errors.days?.root?.message) && (
+            <p className="text-red-500 text-xs mt-2">{errors.days.message || errors.days.root.message}</p>
+          )}
+        </div>
+      )}
 
       <PrimaryButton type="submit" disabled={isPending} className="w-full !h-14 !rounded-2xl mt-2">
         {isPending ? <Spinner /> : submitLabel}
